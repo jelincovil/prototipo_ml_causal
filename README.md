@@ -140,8 +140,8 @@ make pruebas      # conviene ejecutarlo después de regenerar
 
 El orden registro → monitor **no es transaccional**: `registro.py` puede promover antes de que corra el monitor y no hay rollback automático si una etapa posterior falla. `promover()` bloquea únicamente una versión cuyo `manifest.puerta` ya sea `falla`; `alerta` requiere aceptación explícita. Tras regenerar, comprueba alias, `monitor_estado.json` y `/salud`.
 
-El champion conservado es **`v0009`**; las versiones históricas **`v0001`–`v0008`**
-permanecen intactas. La versión actual sirve Rosenbaum Γ, cotas de Manski y ambos
+El champion conservado es **`v0009`**; las versiones históricas **`v0001`–`v0008`
+permanecen intactas**. La versión actual sirve Rosenbaum Γ, cotas de Manski y ambos
 placebos con sus interpretaciones y límites en `/efecto` y `/salud`. Editar documentación o hashes de `evidencia/` no promueve
 una versión nueva.
 
@@ -200,7 +200,7 @@ El servicio no lee CSV: usa únicamente el bundle del champion. Si la integridad
 falla, la puerta activa es `falla` o un perfil queda fuera de soporte, se
 abstiene sin inventar un número. Los artefactos son **JSON**, no `pickle` ni `joblib`; los hashes verifican diferencias, pero no autentican su procedencia.
 
-Las entradas deben ser objetos JSON con números finitos. La validación actual no define un esquema Pydantic por covariable: un valor como `{"bw":"alto"}` puede producir **HTTP 500**, no una abstención. Los clientes deben validar tipos y distinguir errores HTTP de abstenciones causales.
+Las entradas deben ser objetos JSON con números finitos: un valor no numérico (`"alto"`) o no finito (`1e400`) produce **HTTP 422**, no una abstención ni un número inventado. Las claves ausentes o fuera de rango se evalúan con las reglas de soporte del bundle (abstención cuando corresponde). Los clientes deben distinguir errores de validación (HTTP 422) de abstenciones causales (HTTP 200 con `estado: "abstencion"`).
 
 ## Orden de lectura
 
@@ -254,4 +254,4 @@ cachés `__pycache__/` son locales y regenerables; no forman parte del entregabl
 | **Windows / lanzador gráfico `v1.0.4`** | Compilación MSVC, `ctest --self-test` e instalación nativa `--smoke-test` en `windows-2022`, [ejecución 43474496586](https://github.com/jelincovil/prototipo_ml_causal/actions/runs/43474496586) | Superadas con champion `v0009`: arranque real, integridad válida, puerta `pasa`, `/salud` y `/efecto` con efecto e IC. La descarga pública también superó la comprobación SHA-256. No se probó la interacción gráfica en el PC concreto del usuario. |
 | **Windows / PowerShell** | Revisión estática de `setup.ps1`, `arrancar.ps1` y comandos del manual | Los scripts no han sido ejecutados en Windows nativo. Están escritos para Windows PowerShell 5.1; el lanzador gráfico es la vía recomendada y no depende de ellos. |
 
-La segunda auditoría no ejecutó `make demo` ni `make evidencia`, y no modificó el champion ni los artefactos conservados. Persisten la falta de pruebas del flujo PowerShell y de la GUI en el equipo del usuario, además de dos límites de reproducibilidad: no hay lockfile transitivo ni digest fijado para la imagen base de Docker. Estas pruebas verifican instalación y contratos del prototipo; no certifican identificación causal ni preparación para exposición pública.
+La segunda auditoría no ejecutó `make demo` ni `make evidencia`, y no modificó el champion ni los artefactos conservados. Persisten la falta de pruebas del flujo PowerShell y de la GUI en el equipo del usuario, y un límite de reproducibilidad: no hay lockfile transitivo de dependencias (el digest de la imagen base de Docker quedó fijado en el `Dockerfile`, y el trabajo de CI ahora construye la imagen y verifica los contratos del servicio). Estas pruebas verifican instalación y contratos del prototipo; no certifican identificación causal ni preparación para exposición pública.
