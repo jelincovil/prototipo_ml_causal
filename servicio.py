@@ -9,13 +9,58 @@ La raíz `/` sirve un formulario para proyectar heterogeneidad en un perfil.
 from __future__ import annotations
 
 import html
+import math
+from typing import Annotated, Any
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from pydantic import BeforeValidator
 
 import servicio_core as nucleo
 
 app = FastAPI(title="Puente — prototipo causal local (semana 4)")
+
+
+def _numero_finito(valor: Any) -> float:
+    """Contrato de entrada: solo números finitos; el resto es 422, nunca un 500.
+
+    `bool` se rechaza de forma explícita porque `True` ya es `1` para Python y
+    produciría una estimación con un valor que el cliente no envió. La regla vive
+    en el tipo del valor para que los tres endpoints de perfil la compartan.
+    """
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        raise ValueError("debe ser un número")
+    if not math.isfinite(valor):
+        raise ValueError("debe ser un número finito")
+    return float(valor)
+
+
+def _respuesta_validacion(_: Request, exc: RequestValidationError) -> JSONResponse:
+    """Responde el 422 sin repetir el valor recibido.
+
+    FastAPI copia `input` de cada error a la respuesta. Un valor no finito no se
+    puede serializar a JSON, así que el manejo por omisión genera un 500 justo
+    cuando debe explicar el rechazo. El mensaje ya dice qué valor falla y por qué.
+    """
+    return JSONResponse(
+        status_code=422,
+        content={"detail": [
+            {"type": e["type"], "loc": e["loc"], "msg": e["msg"]}
+            for e in exc.errors()]},
+    )
+
+
+app.add_exception_handler(RequestValidationError, _respuesta_validacion)
+
+
+Perfil = dict[str, Annotated[float, BeforeValidator(_numero_finito)]]
+"""Perfil de covariables: valores numéricos finitos, claves libres.
+
+Una clave ausente o un valor fuera de rango no son errores de transporte: los
+resuelven las reglas de soporte de `servicio_core` y pueden producir abstención
+(HTTP 200). Solo el tipo del valor es asunto de la validación HTTP.
+"""
 
 ESTILO = """
 body{font-family:-apple-system,Segoe UI,sans-serif;max-width:760px;margin:2rem auto;
@@ -114,24 +159,30 @@ def efecto(formato: str = Query("json", description="json | texto")):
 
 
 @app.post("/consulta")
-def consulta(perfil: dict, formato: str = Query("json", description="json | texto")):
-    """Perfil: {age, educ, black, hispan, married, nodegree, re74, re75}."""
+def consulta(perfil: Perfil,
+             formato: str = Query("json", description="json | texto")):
+    """Perfil: {age, educ, black, hispan, married, nodegree, re74, re75}.
+
+    Un valor no numérico o no finito es error de validación (HTTP 422), nunca un
+    número inventado ni un 500.
+    """
     return _responder(nucleo.consulta(perfil), formato)
 
 
 @app.post("/heterogeneidad")
-def heterogeneidad(perfil: dict,
+def heterogeneidad(perfil: Perfil,
                    formato: str = Query("json", description="json | texto")):
     """Proyección de heterogeneidad para un perfil; no identifica un CATE individual.
 
-    Perfil: todas las covariables del escenario. Fuera del soporte de
-    entrenamiento responde abstención (HTTP 200, sin proyección).
+    Perfil: todas las covariables del escenario. Un valor no numérico o no finito
+    es error de validación (HTTP 422). Fuera del soporte de entrenamiento responde
+    abstención (HTTP 200, sin proyección).
     """
     return _responder(nucleo.heterogeneidad(perfil), formato)
 
 
 @app.post("/efecto_individual", deprecated=True)
-def efecto_individual(perfil: dict,
+def efecto_individual(perfil: Perfil,
                       formato: str = Query("json", description="json | texto")):
     """Alias deprecado de /heterogeneidad, con idéntico núcleo de respuesta."""
     return _responder(nucleo.efecto_individual(perfil), formato)

@@ -27,3 +27,79 @@ jobs:
         env:
           SIC_ESCENARIO: synthetic/ihdp
         run: make verificar pruebas demo
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      IMAGEN: puente-causal-ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: La base de la imagen va fijada por digest
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          texto = pathlib.Path("Dockerfile").read_text()
+          base = [l for l in texto.splitlines() if l.startswith("ARG PYTHON_BASE=")]
+          if len(base) != 1:
+              sys.exit(f"se esperaba un ARG PYTHON_BASE, hay {len(base)}")
+          referencia = base[0].split("=", 1)[1].strip()
+          digest = referencia.rpartition("@")[2]
+          if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+              sys.exit(f"la base no esta fijada por digest: {referencia}")
+          if "FROM ${PYTHON_BASE}" not in texto:
+              sys.exit("FROM debe consumir ${PYTHON_BASE} para no volver a la etiqueta movil")
+          digests = set(re.findall(r"sha256:[0-9a-f]{64}", texto))
+          if digest not in digests:
+              sys.exit(f"el digest del ARG no aparece en el comentario: {referencia}")
+          print(f"base fijada: {referencia}")
+          PY
+
+      - name: Construir la imagen
+        run: docker build -t "$IMAGEN" .
+
+      - name: Levantar el servicio y esperar el healthcheck
+        run: |
+          docker run -d --name servicio -p 127.0.0.1:8000:8000 "$IMAGEN"
+          for _ in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' servicio)" = healthy ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs servicio
+          exit 1
+
+      - name: Contratos del servicio dentro del contenedor
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:8000
+          estado() { curl -s -o /tmp/cuerpo -w '%{http_code}' "$@"; }
+
+          [ "$(estado "$base/salud")" = 200 ]
+          python -c "import json; d=json.load(open('/tmp/cuerpo')); assert d['estado']=='ok' and d['integridad_valida'] is True, d"
+
+          [ "$(estado "$base/efecto")" = 200 ]
+          python -c "import json; d=json.load(open('/tmp/cuerpo')); assert 'efecto' in d and d['version']=='v0009', d"
+
+          # Entrada invalida: 422, nunca 500 ni un numero inventado.
+          for cuerpo in '{"bw":"alto"}' '{"bw":1e400}' '{"bw":null}' '[1,2]'; do
+            for ruta in consulta heterogeneidad; do
+              codigo=$(estado -X POST "$base/$ruta" -H 'content-type: application/json' -d "$cuerpo")
+              echo "$ruta $cuerpo -> $codigo"
+              [ "$codigo" = 422 ]
+            done
+          done
+
+          # Cuerpo valido pero incompleto: abstención 200 sin número.
+          codigo=$(estado -X POST "$base/heterogeneidad" -H 'content-type: application/json' -d '{}')
+          [ "$codigo" = 200 ]
+          python -c "import json; d=json.load(open('/tmp/cuerpo')); assert d['estado']=='abstencion' and 'proyeccion' not in d, d"
+
+      - name: Registros del contenedor
+        if: failure()
+        run: docker logs servicio
+
+      - name: Detener el contenedor
+        if: always()
+        run: docker rm -f servicio

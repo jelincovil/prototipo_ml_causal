@@ -199,6 +199,39 @@ def _probar_archivos_defectuosos() -> bool:
     return all(resultados)
 
 
+def _probar_entrada_invalida() -> bool:
+    """Contrato C-04: un valor mal tipado es 422, nunca un 500 ni un número.
+
+    Las claves ausentes o fuera de rango sí son abstención (HTTP 200): ese caso ya
+    lo cubren los perfiles de soporte. Aquí solo se ejerce el borde del transporte.
+    """
+    rangos = nucleo._cargar()["estimacion"]["rangos_covariables"]
+    clave = next(iter(rangos))
+    perfil = {c: (lo + hi) / 2 for c, (lo, hi) in rangos.items()}
+    cuerpos = {
+        "texto": json.dumps(dict(perfil, **{clave: "alto"})),
+        "no finito": json.dumps(dict(perfil, **{clave: 1e400})),
+        "nulo": json.dumps(dict(perfil, **{clave: None})),
+        "lista": json.dumps(dict(perfil, **{clave: [1, 2]})),
+        "booleano": json.dumps(dict(perfil, **{clave: True})),
+        "cuerpo no objeto": "[1, 2]",
+    }
+    ok = True
+    for nombre, cuerpo in cuerpos.items():
+        for ruta in ("/consulta", "/heterogeneidad", "/efecto_individual"):
+            r = c.post(ruta, content=cuerpo,
+                       headers={"content-type": "application/json"})
+            detalle = r.json().get("detail") if r.status_code == 422 else None
+            bien = (r.status_code == 422 and isinstance(detalle, list)
+                    and bool(detalle)
+                    and all({"type", "loc", "msg"} <= set(e) for e in detalle)
+                    and "efecto" not in r.text and "proyeccion" not in r.text)
+            ok &= bien
+            print(f"entrada inválida ({nombre}) {ruta}: {r.status_code} "
+                  f"{'422 sin número OK' if bien else 'FALLÓ'}")
+    return ok
+
+
 def main() -> int:
     ok = True
     ok &= nucleo.efecto_lista_de_prueba() == [
@@ -366,6 +399,11 @@ def main() -> int:
     ok &= carga_ok
     print("archivos ausentes/corruptos: fail-closed OK" if carga_ok
           else "archivos ausentes/corruptos: FALLÓ")
+
+    valida_ok = _probar_entrada_invalida()
+    ok &= valida_ok
+    print("entrada inválida: 422 sin estimación OK" if valida_ok
+          else "entrada inválida: FALLÓ")
 
     r12 = c.get("/calcular", params=dentro)
     ok &= (r12.status_code == 200
