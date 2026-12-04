@@ -1,0 +1,522 @@
+{
+  "contrato_id": "contrato_daniel_ejemplo",
+  "version": "1.0.0",
+  "idioma": "es",
+  "estado": "normativo",
+  "proposito": "Contrato de calidad, identificabilidad, estimacion, sensibilidad, robustez y servicio para informar ATE/CATE en el benchmark Twins.",
+  "principio_de_integridad": {
+    "regla": "El sistema solo puede informar un efecto causal cuando todas las condiciones obligatorias de la puerta causal pasan. Si una condicion obligatoria falla, es desconocida o no fue ejecutada, el sistema debe abstenerse y no devolver un numero causal.",
+    "no_confundir": [
+      "Un CATE estimado no es el efecto contrafactual individual observado.",
+      "Un intervalo estrecho no demuestra identificabilidad ni ausencia de confusores no medidos.",
+      "Manski, Rosenbaum, placebo y estabilidad son analisis de sensibilidad o falsificacion; no sustituyen un DAG defendible ni un diseño de identificacion.",
+      "La significancia estadistica no convierte una asociacion observacional en un efecto causal."
+    ],
+    "prohibiciones": [
+      "No informar efecto, recomendacion ni CATE individual si la puerta esta en falla.",
+      "No rellenar con cero, media o valor anterior una estimacion bloqueada.",
+      "No incluir truth, y0, y1, tau ni potenciales resultados en el bundle de entrenamiento o entrega.",
+      "No usar pair_id, row_id, twin_side, infant_id_0 ni infant_id_1 como predictores.",
+      "No llamar a un estrato de CATE una prueba de modificacion causal.",
+      "No presentar un resultado de sensibilidad como prueba de causalidad."
+    ]
+  },
+  "pregunta_de_decision": {
+    "pregunta": "En pares de gemelos, ¿ser el gemelo de mayor peso al nacer cambia el riesgo de mortalidad durante el primer año frente a ser el gemelo ligero?",
+    "unidad": "bebé anidado en pair_id",
+    "poblacion": "pares de gemelos del escenario synthetic_twins incluidos en la particion observada declarada",
+    "tratamiento": {
+      "nombre": "treatment",
+      "definicion": "is_heavier: 1 para el gemelo mas pesado y 0 para el gemelo mas ligero",
+      "tipo": "binario",
+      "comparacion": "gemelo mas pesado frente a gemelo mas ligero",
+      "advertencia": "is_heavier es una exposicion observacional derivada del peso y no una asignacion aleatoria."
+    },
+    "resultado": {
+      "nombre": "mortality",
+      "definicion": "mortalidad durante el primer año",
+      "tipo": "binario",
+      "unidad": "diferencia absoluta de riesgo"
+    },
+    "estimando": {
+      "ate": "E[Y(1)-Y(0)] en la poblacion objetivo",
+      "cate": "E[Y(1)-Y(0) | X=x] para un perfil X dentro del soporte observado",
+      "interpretacion_permitida": "diferencia de riesgo de mortalidad atribuible a la exposicion definida bajo los supuestos declarados",
+      "interpretacion_no_permitida": "efecto individual realizado o garantia de beneficio clinico para una persona concreta"
+    }
+  },
+  "datos_y_roles": {
+    "escenario": "synthetic_twins",
+    "ruta": "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/",
+    "particiones_obligatorias": ["train", "validation", "test"],
+    "archivos_observados": [
+      "observed_train.csv",
+      "observed_validation.csv",
+      "observed_test.csv"
+    ],
+    "grupo": {
+      "nombre": "pair_id",
+      "regla": "Cada pair_id debe tener exactamente dos filas, una tratada y una control.",
+      "uso_permitido": ["GroupKFold", "bootstrap agrupado", "inferencia agrupada", "monitorizacion por ventanas completas"],
+      "uso_prohibido": ["predictor del modelo", "feature de CATE", "imputacion que mezcle particiones"]
+    },
+    "covariables_observadas_candidatas": [
+      "pldel", "birattnd", "brstate", "stoccfipb", "mager8", "ormoth", "mrace", "meduc6", "dmar", "mplbir", "mpre5", "adequacy", "orfath", "frace", "birmon", "gestat10", "csex", "anemia", "cardiac", "lung", "diabetes", "herpes", "hydra", "hemo", "chyper", "phyper", "eclamp", "incervix", "pre4000", "preterm", "renal", "rh", "uterine", "othermr", "tobacco", "alcohol", "cigar6", "drink5", "crace", "data_year", "nprevistq", "dfageq", "feduc6", "dlivord_min", "dtotord_min", "bord", "brstate_reg", "stoccfipb_reg", "mplbir_reg"
+    ],
+    "confusores": {
+      "regla": "Las covariables anteriores son candidatas observadas pretratamiento; ninguna se declara confusor solo por aparecer en el CSV.",
+      "declaracion_requerida": "El DAG seleccionado debe justificar que cada ajuste es causa comun o proxy defendible de tratamiento y resultado y que no se ajustan mediadores ni colisionadores.",
+      "no_observables": "La genetica compartida, la placenta, la salud fetal y otras causas no medidas deben declararse como posibles confusores no observados; el bosque no los elimina.",
+      "salida": "La tarjeta causal y el artefacto de identificacion deben listar supuestos observables y no observables."
+    },
+    "pared_de_verdad": {
+      "requisito": "No deben existir truth_train.csv, truth_validation.csv, truth_test.csv, y0, y1 ni tau en el bundle.",
+      "verificacion": "datos.comprobar_pared() y una prueba automatizada de ausencia de columnas reservadas"
+    },
+    "splits": {
+      "validacion": "Recalcular SHA-256 de cada observed_{train,validation,test}.csv y compararlo con splits.json.",
+      "fuga": "Ningun pair_id puede aparecer en mas de una particion.",
+      "imputacion": "La moda u otra transformacion debe ajustarse solamente en train y aplicarse sin reestimar a validation y test.",
+      "rechazo": "Hash incorrecto, pair_id compartido entre particiones, columnas de verdad o tratamiento sin variacion implican abstencion."
+    }
+  },
+  "estimador": {
+    "principal": "EconML CausalForestDML",
+    "implementacion": "modelo_causal.py:CausalForestTwinModel",
+    "estimacion": "estimacion.py:estimar",
+    "cross_fitting": {
+      "metodo": "GroupKFold",
+      "n_splits_minimo": 5,
+      "grupo": "pair_id",
+      "regla": "Cada fold debe separar grupos completos y ninguna interseccion de pair_id puede existir entre train y holdout del fold.",
+      "nuisance_oof": "La propension debe estimarse fuera de muestra para diagnostico de soporte.",
+      "fallo": "Si no se puede crear un fold valido, abstenerse."
+    },
+    "hiperparametros_minimos": {
+      "n_estimators": 200,
+      "random_state": 4242,
+      "n_jobs": -1,
+      "outcome_binary": true,
+      "seed_declarada": true
+    },
+    "predicciones_obligatorias": [
+      "ATE como media de CATE predichos en la poblacion declarada",
+      "CATE para validation y test sin reentrenar con esos resultados",
+      "intervalo de efecto del modelo",
+      "intervalo bootstrap agrupado por pair_id",
+      "propensiones OOF",
+      "importancias de variables como diagnostico descriptivo"
+    ],
+    "limitacion": "La media de CATE y su incertidumbre estadistica no resuelven confusores no observados ni validan el DAG."
+  },
+  "nivel_de_confianza": {
+    "nivel": 0.95,
+    "alpha": 0.05,
+    "intervalos": [
+      "ATE bootstrap agrupado por pair_id: cuantiles 0.025 y 0.975",
+      "intervalos de CATE: cuantiles o intervalo declarado por el modelo al 95 %",
+      "Manski y Rosenbaum deben reportar explicitamente el nivel o la logica de sus cotas",
+      "placebo debe reportar IC95 y p-valor de permutacion"
+    ],
+    "bootstrap": {
+      "metodo": "no parametrico agrupado por pair_id",
+      "replicas_minimas": 1000,
+      "semilla_obligatoria": 4242,
+      "no_permitido": "tratar filas individuales del mismo par como independientes"
+    }
+  },
+  "metricas_y_pruebas_obligatorias": {
+    "regla_general": "Cada prueba debe producir valor, umbral, resultado pass/fail/unknown, semilla, particion, n de filas, n de grupos y ruta del artefacto.",
+    "familias": {
+      "integridad_y_datos": [
+        {
+          "id": "D01",
+          "nombre": "esquema de roles",
+          "implementacion": "datos.py:EsquemaCausal.validar",
+          "criterio": "tratamiento, resultado, covariables y grupo existen; no hay columna con dos roles; tratamiento binario y variable",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "D02",
+          "nombre": "hash de particiones",
+          "implementacion": "datos.py:verificar_splits",
+          "criterio": "los tres SHA-256 coinciden con splits.json",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "D03",
+          "nombre": "pared de verdad",
+          "implementacion": "datos.py:comprobar_pared",
+          "criterio": "no existen truth, y0, y1 ni tau en datos entregables",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "D04",
+          "nombre": "integridad de pares",
+          "implementacion": "estimacion.py:_groups",
+          "criterio": "dos filas por pair_id y exactamente un tratado y un control",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "D05",
+          "nombre": "ausencia de fuga",
+          "implementacion": "estimacion.py:_folds y pruebas_estimacion.py",
+          "criterio": "interseccion de grupos entre folds igual a cero y particiones disjuntas",
+          "fallo": "abstencion"
+        }
+      ],
+      "identificacion_y_dag": [
+        {
+          "id": "I01",
+          "nombre": "pregunta y estimando",
+          "criterio": "pregunta de decision, poblacion, tratamiento, resultado, ATE y CATE aparecen en tarjeta y estimacion",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "I02",
+          "nombre": "DAG seleccionado",
+          "implementacion": "identificabilidad_twins/verificar_dags_dowhy.py",
+          "criterio": "DAG versionado, semantica clinica defendible y conjunto de ajuste explicito",
+          "fallo": "abstencion de efecto causal; se puede informar diagnostico de identificacion sin efecto"
+        },
+        {
+          "id": "I03",
+          "nombre": "supuestos no observables",
+          "criterio": "la tarjeta declara confusores no medidos y no afirma que DoWhy o el bosque los hayan probado ausentes",
+          "fallo": "abstencion de recomendacion y del numero causal"
+        },
+        {
+          "id": "I04",
+          "nombre": "consistencia del ajuste",
+          "criterio": "solo se ajustan variables pretratamiento justificadas por el DAG; no mediadores ni colisionadores",
+          "fallo": "abstencion"
+        }
+      ],
+      "calidad_del_estimador": [
+        {
+          "id": "E01",
+          "nombre": "predicciones finitas",
+          "implementacion": "estimacion.py:estimar",
+          "criterio": "ATE, CATE, propensiones e intervalos son finitos; intervalos no estan invertidos",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "E02",
+          "nombre": "cross-fitting agrupado",
+          "criterio": "GroupKFold con al menos 5 folds y pair_id separado en todos los folds",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "E03",
+          "nombre": "estabilidad validation-test",
+          "criterio": "ATE, distribucion de CATE y tasa de soporte son compatibles entre validation y test; reportar diferencia absoluta y umbral predeclarado",
+          "umbral": "abs(ATE_validation - ATE_test) <= max(0.02, 0.10 * max(abs(ATE_train), 0.01))",
+          "fallo": "alerta o abstencion segun severidad; para produccion causal, abstencion si el test falla"
+        },
+        {
+          "id": "E04",
+          "nombre": "incertidumbre agrupada",
+          "criterio": "IC95 del ATE procede de bootstrap por pair_id con al menos 1000 replicas y semilla registrada",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "E05",
+          "nombre": "cobertura en DGP conocido",
+          "implementacion": "cobertura.py",
+          "criterio": "en simulacion con verdad conocida, cobertura empirica del IC95 compatible con 0.95; reportar sesgo, RMSE, longitud media e incertidumbre Monte Carlo",
+          "umbral": "la cobertura debe incluir 0.95 en su intervalo Monte Carlo declarado",
+          "alcance": "evidencia del estimador; no sustituye validacion causal en Twins observacional",
+          "fallo": "no promover champion"
+        }
+      ],
+      "soporte_positividad_y_balance": [
+        {
+          "id": "S01",
+          "nombre": "solapamiento de propension",
+          "implementacion": "sensibilidad.py:forest_diagnostics",
+          "criterio": "propensiones OOF finitas y en [0.05, 0.95] para al menos 95 % de las filas",
+          "metrica": "fraccion_solapamiento_005_095",
+          "fallo": "abstencion fuera del soporte; no devolver CATE individual fuera de rangos"
+        },
+        {
+          "id": "S02",
+          "nombre": "soporte de covariables",
+          "implementacion": "servicio_core.py:_motivos_soporte",
+          "criterio": "cada perfil de inferencia esta dentro de los rangos de train y contiene todas las features",
+          "fallo": "abstencion de CATE para ese perfil"
+        },
+        {
+          "id": "S03",
+          "nombre": "balance observado",
+          "criterio": "reportar diferencia estandarizada absoluta por covariable antes y despues del ajuste o ponderacion",
+          "umbral": "maximo SMD <= 0.10 para la evaluacion declarada",
+          "fallo": "abstencion de recomendacion; el intervalo no corrige el desbalance"
+        },
+        {
+          "id": "S04",
+          "nombre": "tamanio efectivo",
+          "criterio": "reportar n de bebes, n de pares, tratados, controles y cualquier ESS usado en el ajuste",
+          "fallo": "unknown implica abstencion"
+        }
+      ],
+      "sensibilidad_y_robustez": [
+        {
+          "id": "R01",
+          "nombre": "cotas de Manski",
+          "implementacion": "sensibilidad.py:cotas_manski",
+          "criterio": "reportar cotas, ancho, soporte del resultado, si incluyen cero y que no hay identificacion puntual",
+          "regla_de_decision": "si las cotas incluyen cero, no se debe emitir una recomendacion direccional; para un efecto causal puntual de produccion, abstenerse",
+          "fallo": "abstencion o resultado no identificado sin numero causal"
+        },
+        {
+          "id": "R02",
+          "nombre": "sensibilidad de Rosenbaum",
+          "implementacion": "sensibilidad.py:rosenbaum_sensibilidad_pareada",
+          "criterio": "reportar gamma_grid, p-valores, gamma tipping point al 0.05 y limitaciones del supuesto pareado",
+          "umbral": "gamma_tipping_point_05 >= 2.0; umbral configurable pero debe quedar fijado antes de mirar resultados",
+          "fallo": "abstencion de recomendacion si la conclusion cambia con Gamma < 2.0 o si no es aplicable"
+        },
+        {
+          "id": "R03",
+          "nombre": "bootstrap de sensibilidad",
+          "implementacion": "sensibilidad.py:cluster_bootstrap_ci",
+          "criterio": "IC95, SE, replicas, grupos y advertencia de que se remuestrean CATE ya predichos",
+          "fallo": "abstencion"
+        },
+        {
+          "id": "R04",
+          "nombre": "placebo o control negativo",
+          "implementacion": "sensibilidad.py:placebo_group_permutation",
+          "criterio": "intercambio dentro de pair_id, al menos 1000 permutaciones, IC95 del placebo contiene cero y p >= 0.05",
+          "interpretacion": "no rechazar el placebo es compatible con ausencia de senal detectable; no prueba ignorabilidad",
+          "fallo": "revisar identificacion y abstenerse de recomendar"
+        },
+        {
+          "id": "R05",
+          "nombre": "perturbacion de semillas y folds",
+          "criterio": "repetir entrenamiento con al menos 5 semillas y folds agrupados; reportar dispersion del ATE y correlacion de CATE",
+          "umbral": "diferencia maxima de ATE <= max(0.02, 0.10 * max(abs(ATE_base), 0.01)) y correlacion de Spearman CATE >= 0.80",
+          "fallo": "no promover champion"
+        },
+        {
+          "id": "R06",
+          "nombre": "sensibilidad de umbrales del monitor",
+          "implementacion": "monitor.py:sensibilidad_umbrales",
+          "criterio": "evaluar factores 0.8, 1.0 y 1.2 y registrar cambios de accion",
+          "fallo": "alerta de fragilidad; abstencion si el estado pasa a falla con una perturbacion razonable"
+        }
+      ],
+      "monitorizacion": [
+        {
+          "id": "M01",
+          "nombre": "deriva de covariables",
+          "implementacion": "monitor.py:psi",
+          "umbral": "PSI < 0.20 continuar; 0.20-0.25 alerta; > 0.25 reentrenar o revisar",
+          "accion": "reentrenar o revisar identificacion segun la variable afectada"
+        },
+        {
+          "id": "M02",
+          "nombre": "deriva de CATE",
+          "criterio": "CATE PSI < 0.25 para continuar",
+          "accion": "alertar y revisar si supera el umbral"
+        },
+        {
+          "id": "M03",
+          "nombre": "solapamiento operativo",
+          "criterio": "solapamiento >= 0.95 y pares completos en cada ventana",
+          "accion": "abstenerse si falla"
+        },
+        {
+          "id": "M04",
+          "nombre": "estabilidad del efecto",
+          "criterio": "diferencia ATE de ventana dentro del umbral predeclarado",
+          "accion": "alertar o abstenerse"
+        },
+        {
+          "id": "M05",
+          "nombre": "puerta del monitor",
+          "implementacion": "monitor.py:clasificar_ventana",
+          "estados": ["pasa", "alerta", "revisar_identificacion", "reentrenar", "falla"],
+          "regla": "solo el estado pasa permite informar efecto causal; alerta no equivale a autorizacion causal"
+        }
+      ]
+    }
+  },
+  "puerta_causal": {
+    "salida_permitida": "pasa",
+    "salidas_bloqueantes": ["falla", "abstencion", "unknown", "revisar_identificacion", "reentrenar"],
+    "condiciones_todas_obligatorias": [
+      "D01", "D02", "D03", "D04", "D05",
+      "I01", "I02", "I03", "I04",
+      "E01", "E02", "E03", "E04",
+      "S01", "S02", "S03", "S04",
+      "R01", "R02", "R03", "R04", "R05", "R06",
+      "M01", "M02", "M03", "M04", "M05"
+    ],
+    "logica": "pasa = todas las condiciones tienen resultado pass y ningun estado operativo bloqueante",
+    "identificacion": "El resultado debe indicar separadamente si el DAG fue evaluado, si el ajuste fue identificado bajo sus supuestos y que confusores no observados permanecen. No se permite transformar un status grafico de DoWhy en garantia empirica.",
+    "recomendacion": "Solo se puede emitir una recomendacion cuando pasa y el signo de la decision es compatible con el IC95 y con la sensibilidad exigida. Si el IC95 incluye cero o Manski incluye cero, informar no concluyente o abstencion, nunca una recomendacion direccional."
+  },
+  "servicio": {
+    "modulos": {
+      "carga_y_puerta": "servicio_core.py",
+      "api": "servicio.py",
+      "registro": "registro.py",
+      "rutas": "rutas.py"
+    },
+    "endpoints": {
+      "GET /efecto": {
+        "si_pasa": ["estado=respuesta", "estimando", "ate", "ic95", "unidad", "version", "estado_puerta", "integridad_valida", "sensibilidad", "placebo", "hashes"],
+        "si_no_pasa": ["estado=abstencion", "motivo", "estado_puerta", "version", "checks_fallidos"],
+        "prohibido_si_abstencion": ["ate", "efecto", "recomendacion"]
+      },
+      "POST /cate": {
+        "precondiciones": ["puerta global pasa", "perfil completo", "valores finitos", "perfil dentro del soporte de train"],
+        "si_pasa": ["estado=respuesta", "cate", "ic95", "estimando", "version", "estado_puerta", "soporte_verificado"],
+        "si_no_pasa": ["estado=abstencion", "motivo", "features_fuera_de_soporte"],
+        "prohibido_si_abstencion": ["cate", "efecto_individual_realizado", "recomendacion"]
+      },
+      "GET /salud": {
+        "debe_incluir": ["version", "modelo", "integridad_valida", "estado_puerta", "diagnosticos_bosque", "identificacion", "sensibilidad", "monitor"]
+      }
+    },
+    "integridad_bundle": {
+      "requisito": "Verificar alias_champion, manifest, hashes SHA-256, version, modelo y JSON antes de responder.",
+      "fallo": "abstencion sin cargar un modelo no validado"
+    }
+  },
+  "artefactos_obligatorios": {
+    "contrato": "contrato_daniel_ejemplo.json",
+    "datos": [
+      "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/metadata.json",
+      "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/splits.json",
+      "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/identification.json",
+      "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/observed_train.csv",
+      "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/observed_validation.csv",
+      "data_benchmark_causal/causal_benchmark_synthetic/datasets/synthetic/twins/observed_test.csv"
+    ],
+    "causalidad": [
+      "identificabilidad_twins/dags_twins.json",
+      "identificabilidad_twins/verificacion_identificabilidad_dowhy.json",
+      "identificabilidad_twins/dag_seleccionado_twins.svg"
+    ],
+    "estimacion_y_sensibilidad": [
+      "artifacts/estimacion.json",
+      "artifacts/sensibilidad.json",
+      "artifacts/placebo.json",
+      "artifacts/cobertura.json",
+      "artifacts/monitor_estado.json"
+    ],
+    "registro": [
+      "artifacts/alias_champion.json",
+      "artifacts/registro/<version>/manifest.json",
+      "artifacts/registro/<version>/estimacion.json",
+      "artifacts/registro/<version>/tarjeta.json"
+    ],
+    "evidencia": "Cada cifra del cierre debe tener comando, salida, semilla, particion y hash en evidencia/.",
+    "datos_individuales": "No incluir registros individuales adicionales en evidencia ni cierre."
+  },
+  "evaluaciones_por_archivo_python": {
+    "datos.py": [
+      "validar roles, columnas, tratamiento binario y grupo",
+      "verificar hashes train/validation/test",
+      "comprobar ausencia de truth/y0/y1/tau",
+      "comprobar que la imputacion se ajusta solo en train",
+      "comprobar que ningun pair_id cruza particiones"
+    ],
+    "estimacion.py": [
+      "validar folds GroupKFold sin fuga",
+      "entrenar CausalForestDML con cross-fitting",
+      "calcular ATE y CATE",
+      "calcular IC95 agrupado por pair_id",
+      "evaluar validation y test",
+      "rechazar NaN, infinitos, tratamiento constante y pares incompletos",
+      "guardar semilla, hiperparametros, features, grupo y version"
+    ],
+    "sensibilidad.py": [
+      "cotas_manski",
+      "rosenbaum_sensibilidad_pareada",
+      "cluster_bootstrap_ci",
+      "forest_diagnostics",
+      "placebo_group_permutation",
+      "balance y positividad",
+      "sensibilidad de semillas y thresholds",
+      "serializar valor, umbral, resultado, n, n_grupos, semilla y advertencia"
+    ],
+    "monitor.py": [
+      "PSI de covariables",
+      "PSI de CATE",
+      "solapamiento y positividad",
+      "pares completos",
+      "estabilidad del ATE",
+      "clasificacion pasa/alerta/revisar_identificacion/reentrenar/falla",
+      "accion operativa para cada estado",
+      "sensibilidad de umbrales"
+    ],
+    "registro.py": [
+      "manifest con hashes",
+      "version inmutable",
+      "alias champion permitido",
+      "tarjeta causal consistente con el contrato",
+      "rechazo de promocion si falla cualquier condicion obligatoria"
+    ],
+    "servicio_core.py": [
+      "validar bundle y hash antes de cargar",
+      "aplicar puerta causal global",
+      "verificar soporte de perfil",
+      "devolver abstencion sin numero cuando falla cualquier precondicion",
+      "separar estado de integridad, identificacion y estimacion"
+    ],
+    "servicio.py": [
+      "probar respuesta sana",
+      "probar abstencion por soporte",
+      "probar abstencion por puerta en falla",
+      "no exponer datos individuales ni efecto individual realizado"
+    ]
+  },
+  "pruebas_de_aceptacion": {
+    "comandos": [
+      "make verificar",
+      "make pruebas",
+      "make humo",
+      "make monitor",
+      "make demo",
+      "make ci"
+    ],
+    "casos_minimos": [
+      {
+        "nombre": "caso_sano",
+        "resultado": "respuesta con ATE/CATE, IC95, metadatos y puerta pasa"
+      },
+      {
+        "nombre": "soporte_invalido",
+        "resultado": "abstencion sin efecto para perfil fuera de rangos"
+      },
+      {
+        "nombre": "confusion_o_identificacion_no_sostenida",
+        "resultado": "abstencion o alerta explicita, sin afirmar causalidad"
+      },
+      {
+        "nombre": "manifest_invalido",
+        "resultado": "abstencion por integridad"
+      },
+      {
+        "nombre": "particion_con_fuga",
+        "resultado": "rechazo antes de entrenar"
+      }
+    ],
+    "criterio_final": "No hay aprobacion si una prueba obligatoria no fue ejecutada, no tiene evidencia reproducible o tiene estado unknown."
+  },
+  "reproducibilidad_y_auditoria": {
+    "semillas": [4242],
+    "versiones": ["Python", "econml", "scikit-learn", "numpy", "scipy"],
+    "registro": "Toda cifra del cierre debe poder reconstruirse desde el comando documentado y los hashes sin cambiar decisiones ni estimandos.",
+    "limitacion_de_datos": "Twins es observacional; el paquete no contiene verdad sintetica de potenciales resultados.",
+    "responsabilidad": "El contrato exige declaracion honesta de supuestos, herramientas externas y limitaciones en README, tarjeta causal y evidencia."
+  },
+  "politica_de_limpieza": {
+    "alcance": "No borrar automaticamente archivos existentes solo por no estar listados en este contrato.",
+    "criterio": "Un archivo solo puede eliminarse con evidencia de que no es requerido por un comando, prueba, servicio, registro, documentación o reproducibilidad.",
+    "requisito": "Toda eliminacion debe quedar registrada en el commit y no puede romper los comandos de aceptacion."
+  }
+}
