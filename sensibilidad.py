@@ -1,136 +1,21 @@
-"""sensibilidad.py — E-value, valor de robustez, Manski y placebos.
+"""Sensibilidad y diagnósticos para el bosque causal de Twins.
 
-Módulo de la aplicación (no es un script auxiliar). No lee CSV ni
-`interventions.json`: recibe las columnas ya cargadas por `estimacion.py` y
-devuelve diccionarios listos para viajar en el bundle.
-
-Las dos medidas de sensibilidad son complementarias y tienen límites distintos:
-
-- E-value: aproximación para un resultado continuo estandarizado. La razón de
-  riesgos se aproxima con ``RR ~ exp(0.91 * d)`` (Chinn 2000; VanderWeele &
-  Ding 2017). No es una RR literal ni una cota exacta.
-- Valor de robustez: exacto bajo el modelo lineal de sesgo por omisión para el
-  comparador OLS (Cinelli & Hazlett 2020). No es una propiedad exacta del AIPW.
-- Cotas de Manski: acotan el ATE sin suponer ignorabilidad, usando consistencia y
-  un soporte acotado del resultado. No identifican un efecto puntual.
-
-El placebo de tratamiento permutado y el placebo de resultado permutado son
-controles negativos: evalúan calibración del estimador, no prueban
-ignorabilidad.
+Las métricas se centran en lo que necesita un CausalForestDML: solapamiento,
+estabilidad del CATE, incertidumbre agrupada por par y sensibilidad a confusión
+no medida. Manski y Rosenbaum son cotas/sensibilidades, no pruebas de causalidad.
 """
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Any, Callable
+from typing import Any
 
 import numpy as np
-
-if TYPE_CHECKING:
-    from datos import EsquemaCausal
-
-AipwFn = Callable[..., dict[str, Any]]
-
-
-def e_value_continuo(ate: float, sd_y: float, ic: list[float]) -> dict:
-    """E-value aproximado para un efecto continuo estandarizado.
-
-    ``d = |ATE| / sd(Y)`` y ``RR = exp(0.91 * d)``. Para el límite del IC más
-    cercano a cero se repite el cálculo; si el IC contiene el cero, el E-value
-    del límite es 1.
-    """
-    if sd_y <= 0:
-        raise ValueError("sd_y debe ser positiva para estandarizar el efecto")
-    if len(ic) != 2 or ic[0] > ic[1]:
-        raise ValueError("ic debe ser [limite_inferior, limite_superior]")
-
-    def _e_para(valor: float) -> tuple[float, float]:
-        d = abs(float(valor)) / sd_y
-        rr = math.exp(0.91 * d)
-        e = rr + math.sqrt(rr * (rr - 1.0)) if rr > 1.0 else 1.0
-        return float(d), float(e)
-
-    d, e_punto = _e_para(ate)
-    if ic[0] <= 0 <= ic[1]:
-        limite = 0.0
-        e_ic = 1.0
-    else:
-        limite = ic[0] if abs(ic[0]) < abs(ic[1]) else ic[1]
-        _, e_ic = _e_para(limite)
-
-    return {
-        "metodo": ("E-value para efecto continuo estandarizado "
-                   "(aprox. RR de Chinn/VanderWeele)"),
-        "ate": float(ate),
-        "sd_y": float(sd_y),
-        "efecto_estandarizado": d,
-        "e_value_punto": e_punto,
-        "e_value_ic": float(e_ic),
-        "limite_ic_usado": float(limite),
-        "supuestos": ("Resultado continuo; RR aproximada vía d estandarizado. "
-                      "No es una razón de riesgos literal."),
-        "lectura": (
-            f"Un confusor no medido tendría que asociarse con D y Y, condicionando "
-            f"en X, con una razón de riesgos aproximada de al menos {e_punto:.2f} "
-            f"para explicar el efecto puntual; el límite del IC más cercano a cero "
-            f"exige al menos {e_ic:.2f}."
-        ),
-        "que_responde": (
-            "Fuerza mínima de asociación que un confusor no observado tendría "
-            "que tener con tratamiento y resultado, bajo los supuestos y "
-            "aproximaciones de la medida, para explicar el estimando o el "
-            "límite del intervalo."
-        ),
-        "limites": (
-            "Para resultado continuo usa RR ≈ exp(0.91·d): no es una RR "
-            "literal ni una cota exacta. No demuestra ausencia de confusión "
-            "ni cubre mala especificación, selección, error de medición, falta "
-            "de positividad o dependencia entre unidades. Se complementa con "
-            "el valor de robustez del OLS."
-        ),
-    }
-
-
-def valor_robustez(t: float, df: int, q: float = 1.0) -> dict:
-    """Valor de robustez de Cinelli & Hazlett (2020) para el coeficiente OLS.
-
-    ``RV_q`` es el R² parcial mínimo que un confusor no medido tendría que
-    explicar, tanto en D como en Y, para reducir el coeficiente en ``q`` veces.
-    Con ``q=1`` se reduce a cero.
-    """
-    if df <= 0:
-        raise ValueError("df debe ser positivo")
-    if q <= 0:
-        raise ValueError("q debe ser positivo")
-    f = q * abs(float(t)) / math.sqrt(df)
-    rv = 0.5 * (math.sqrt(f ** 4 + 4.0 * f ** 2) - f ** 2)
-    rv = float(np.clip(rv, 0.0, 1.0))
-    return {
-        "metodo": "Valor de robustez de Cinelli & Hazlett (2020)",
-        "t": float(t),
-        "df": int(df),
-        "q": float(q),
-        "rv": rv,
-        "rv_pct": 100.0 * rv,
-        "lectura": (
-            f"Un confusor no medido tendría que explicar al menos {100.0 * rv:.1f} % "
-            "del R² parcial de D y de Y, después de condicionar en X, para llevar "
-            "el coeficiente OLS a cero."
-        ),
-        "limites": ("Exacto bajo el modelo lineal de sesgo por omisión para el OLS; "
-                    "no es una propiedad exacta del AIPW."),
-    }
+from scipy.stats import binom
 
 
 def cotas_manski(y: np.ndarray, d: np.ndarray,
-                  soporte: tuple[float, float] | None = None) -> dict:
-    """Cotas de Manski para el ATE sin suponer ignorabilidad condicional.
-
-    Descompone cada media potencial en la parte observada en su brazo y la parte
-    no observada en el otro brazo, acotada por ``[L, U]``. Si no se proporciona
-    ``soporte``, usa el rango observado de ``y``: en ese caso las cotas son una
-    ilustración de sensibilidad, pues los extremos muestrales no garantizan el
-    soporte poblacional. El ancho del intervalo del ATE es siempre ``U - L``.
-    """
+                 soporte: tuple[float, float] | None = None) -> dict:
+    """Cotas de Manski para ATE binario sin ignorabilidad condicional."""
     y = np.asarray(y, dtype=float).reshape(-1)
     d = np.asarray(d, dtype=float).reshape(-1)
     if y.size == 0 or y.size != d.size:
@@ -138,193 +23,253 @@ def cotas_manski(y: np.ndarray, d: np.ndarray,
     if not np.all(np.isfinite(y)) or not np.all(np.isfinite(d)):
         raise ValueError("y y d deben ser finitos")
     if not np.all(np.isin(d, [0.0, 1.0])):
-        raise ValueError("d debe ser binario (0/1)")
-
-    n = int(y.size)
-    n1 = int(d.sum())
-    n0 = n - n1
-    if n1 == 0 or n0 == 0:
-        raise ValueError("se necesitan unidades tratadas y controles")
-
+        raise ValueError("d debe ser binario")
+    if d.sum() == 0 or d.sum() == len(d):
+        raise ValueError("se necesitan tratados y controles")
     if soporte is None:
-        limite_inferior, limite_superior = float(y.min()), float(y.max())
-        fuente_soporte = "mínimo y máximo observados en observed_train.csv"
-        soporte_observado = True
+        lower, upper = float(y.min()), float(y.max())
+        source = "rango observado; ilustrativo, no soporte poblacional"
+        observed = True
     else:
-        if len(soporte) != 2:
-            raise ValueError("soporte debe ser (limite_inferior, limite_superior)")
-        limite_inferior, limite_superior = map(float, soporte)
-        fuente_soporte = "soporte poblacional declarado"
-        soporte_observado = False
-    if not np.isfinite([limite_inferior, limite_superior]).all():
-        raise ValueError("el soporte del resultado debe ser finito")
-    if limite_inferior > limite_superior:
-        raise ValueError("el límite inferior no puede superar al superior")
-    if y.min() < limite_inferior or y.max() > limite_superior:
-        raise ValueError("los resultados observados quedan fuera del soporte declarado")
-
-    p = n1 / n
-    media1 = float(y[d == 1].mean())
-    media0 = float(y[d == 0].mean())
-    e_y1 = [p * media1 + (1 - p) * limite_inferior,
-            p * media1 + (1 - p) * limite_superior]
-    e_y0 = [(1 - p) * media0 + p * limite_inferior,
-            (1 - p) * media0 + p * limite_superior]
-    ate = [e_y1[0] - e_y0[1], e_y1[1] - e_y0[0]]
-    ancho = float(ate[1] - ate[0])
-
+        lower, upper = map(float, soporte)
+        source = "soporte poblacional declarado"
+        observed = False
+    if lower > upper or y.min() < lower or y.max() > upper:
+        raise ValueError("soporte inválido para el resultado")
+    p = float(d.mean())
+    y1 = float(y[d == 1].mean())
+    y0 = float(y[d == 0].mean())
+    ey1 = [p * y1 + (1 - p) * lower, p * y1 + (1 - p) * upper]
+    ey0 = [(1 - p) * y0 + p * lower, (1 - p) * y0 + p * upper]
+    ate = [float(ey1[0] - ey0[1]), float(ey1[1] - ey0[0])]
     return {
-        "metodo": "cotas de Manski sin ignorabilidad condicional",
+        "metodo": "Manski sin ignorabilidad condicional",
         "aplicable": True,
-        "n": n,
-        "p_tratados": float(p),
-        "media_y_d1": media1,
-        "media_y_d0": media0,
-        "soporte_y": [limite_inferior, limite_superior],
-        "fuente_soporte": fuente_soporte,
-        "soporte_observado": soporte_observado,
-        "e_y1": [float(v) for v in e_y1],
-        "e_y0": [float(v) for v in e_y0],
-        "ate": [float(ate[0]), float(ate[1])],
-        "ancho": ancho,
+        "n": int(len(y)),
+        "p_tratados": p,
+        "media_y_d1": y1,
+        "media_y_d0": y0,
+        "soporte_y": [lower, upper],
+        "fuente_soporte": source,
+        "soporte_observado": observed,
+        "ate": ate,
+        "ancho": float(ate[1] - ate[0]),
         "incluye_cero": bool(ate[0] <= 0 <= ate[1]),
         "identificacion_puntual": False,
-        "supuestos": (
-            "Consistencia/SUTVA, tratamiento binario y resultado acotado en el "
-            "soporte indicado. No se supone ignorabilidad condicional."
-        ),
-        "lectura": (
-            f"Sin ignorabilidad condicional, el ATE queda entre {ate[0]:.2f} y "
-            f"{ate[1]:.2f}; el intervalo tiene ancho {ancho:.2f} y no identifica "
-            "un valor puntual."
-        ),
-        "limites": (
-            "El rango observado no garantiza el soporte poblacional: sin un "
-            "soporte externo declarado, estas cotas son una ilustración de "
-            "sensibilidad y pueden ser más estrechas que las cotas poblacionales."
-            if soporte_observado else
-            "Las cotas no identifican el ATE puntual; dependen de que el soporte "
-            "poblacional declarado sea correcto."
-        ),
+        "limites": "No demuestra identificación ni sustituye un DAG o un diseño válido.",
     }
 
 
-def resumen_sensibilidad(ate: float, ic: list[float], sd_y: float,
-                         ols: dict) -> dict:
-    """Combina E-value y valor de robustez con una lectura conjunta."""
-    ev = e_value_continuo(ate, sd_y, ic)
-    rv = valor_robustez(ols["t"], ols["df"])
-    return {
-        "e_value": ev,
-        "valor_robustez_ols": rv,
-        "lectura": (
-            f"E-value puntual {ev['e_value_punto']:.2f} "
-            f"(IC {ev['e_value_ic']:.2f}); valor de robustez OLS "
-            f"{rv['rv_pct']:.1f} %."
-        ),
-        "limites": (
-            "Las dos medidas son cotas de sensibilidad, no pruebas de "
-            "ignorabilidad. El E-value es aproximado para resultado continuo; "
-            "el valor de robustez es exacto solo para el OLS."
-        ),
-    }
+def rosenbaum_sensibilidad_pareada(
+    y: np.ndarray,
+    d: np.ndarray,
+    groups: np.ndarray,
+    gamma_grid: tuple[float, ...] = (1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 5.0),
+) -> dict:
+    """Sensibilidad tipo Rosenbaum para diferencias dentro de pares.
 
-
-def placebo_permutacion(col: dict, esquema: EsquemaCausal, aipw_fn: AipwFn,
-                        n_rep: int = 200, semilla: int = 4242) -> dict:
-    """Placebo de tratamiento permutado.
-
-    Permuta D, mantiene X e Y y los pliegues fijos, y reestima AIPW. Bajo la
-    hipótesis nula fuerte de efecto cero, los placebo deben centrarse en 0.
+    Usa el signo de la diferencia de resultado entre el tratado y el control.
+    La probabilidad extrema de un signo positivo es Gamma/(1+Gamma). Es una
+    prueba de sensibilidad para una asignación pareada hipotéticamente oculta,
+    no una prueba de que ``is_heavier`` sea aleatoria.
     """
-    if n_rep < 2:
-        raise ValueError("n_rep debe ser al menos 2")
-    D = col[esquema.tratamiento]
-    if len(np.unique(D)) < 2:
-        raise ValueError("el tratamiento no varía: no se puede permutar")
-
-    ate_obs = float(aipw_fn(col, esquema)["ate"])
-    rng = np.random.default_rng(semilla)
-    placebos = np.empty(n_rep, dtype=float)
-    for i in range(n_rep):
-        col_perm = dict(col)
-        col_perm[esquema.tratamiento] = rng.permutation(D)
-        placebos[i] = float(aipw_fn(col_perm, esquema)["ate"])
-
-    media = float(placebos.mean())
-    sd = float(placebos.std(ddof=1))
-    ic = [float(np.percentile(placebos, 2.5)),
-          float(np.percentile(placebos, 97.5))]
-    p_valor = float((1 + np.sum(np.abs(placebos) >= abs(ate_obs))) / (n_rep + 1))
-    percentil = float(100.0 * np.mean(placebos <= ate_obs))
-    dentro = ic[0] <= ate_obs <= ic[1]
-    ok = not (p_valor > 0.05 or dentro)
-
+    y = np.asarray(y, dtype=float).reshape(-1)
+    d = np.asarray(d, dtype=float).reshape(-1)
+    groups = np.asarray(groups).reshape(-1)
+    if not (len(y) == len(d) == len(groups)):
+        raise ValueError("y, d y groups deben tener igual longitud")
+    diffs = []
+    incomplete = []
+    for group in np.unique(groups):
+        idx = groups == group
+        treated = y[idx & (d == 1)]
+        control = y[idx & (d == 0)]
+        if len(treated) != 1 or len(control) != 1:
+            incomplete.append(group)
+            continue
+        diffs.append(float(treated[0] - control[0]))
+    if incomplete or not diffs:
+        return {
+            "metodo": "Rosenbaum pareado",
+            "aplicable": False,
+            "motivo": "cada grupo debe tener exactamente un tratado y un control",
+            "n_grupos_incompletos": len(incomplete),
+        }
+    diffs = np.asarray(diffs)
+    nonzero = diffs != 0
+    signs = diffs[nonzero] > 0
+    n = int(signs.size)
+    positive = int(signs.sum())
+    rows = []
+    for gamma in gamma_grid:
+        p_low = 1.0 / (1.0 + gamma)
+        p_high = gamma / (1.0 + gamma)
+        # Two-sided conservative bounds for the observed sign statistic.
+        p_upper = min(1.0, 2.0 * binom.sf(positive - 1, n, p_high))
+        p_lower = min(1.0, 2.0 * binom.cdf(positive, n, p_low))
+        rows.append({
+            "gamma": float(gamma),
+            "p_value_lower_bias": float(p_lower),
+            "p_value_upper_bias": float(p_upper),
+            "oculta_significancia_05": bool(p_upper > 0.05),
+        })
+    tipping = next((row["gamma"] for row in rows if row["oculta_significancia_05"]), None)
     return {
-        "metodo": "placebo de tratamiento permutado (AIPW, pliegues fijos)",
+        "metodo": "Rosenbaum pareado para sesgo oculto en la asignación",
+        "aplicable": True,
+        "gamma_grid": [float(x) for x in gamma_grid],
+        "n_grupos": int(len(diffs)),
+        "n_diferencias_no_nulas": n,
+        "positivas": positive,
+        "proporcion_positiva": float(positive / n),
+        "resultados": rows,
+        "gamma_tipping_point_05": tipping,
+        "advertencia": (
+            "is_heavier se define por peso observado y no es un tratamiento aleatorio; "
+            "Rosenbaum aquí es una sensibilidad pareada, no una validación del diseño."
+        ),
+    }
+
+
+def cluster_bootstrap_ci(
+    effects: np.ndarray,
+    groups: np.ndarray,
+    seed: int = 4242,
+    n_rep: int = 300,
+) -> dict:
+    """IC bootstrap agrupado por pair_id sobre efectos ya predichos."""
+    effects = np.asarray(effects, dtype=float).reshape(-1)
+    groups = np.asarray(groups).reshape(-1)
+    unique = np.unique(groups)
+    if len(effects) != len(groups) or len(unique) < 2:
+        raise ValueError("effects y groups inválidos para bootstrap agrupado")
+    means = {group: float(effects[groups == group].mean()) for group in unique}
+    values = np.asarray(list(means.values()), dtype=float)
+    rng = np.random.default_rng(seed)
+    sampled = rng.integers(0, len(values), size=(n_rep, len(values)))
+    boot = values[sampled].mean(axis=1)
+    return {
+        "metodo": "bootstrap no paramétrico agrupado por pair_id",
         "n_rep": int(n_rep),
-        "semilla": int(semilla),
-        "ate_observado": ate_obs,
-        "placebo_media": media,
-        "placebo_sd": sd,
-        "placebo_ic95": ic,
-        "percentil_observado": percentil,
-        "p_valor_aprox": p_valor,
-        "dentro_del_ic_placebo": bool(dentro),
-        "placebo_ok": bool(ok),
-        "lectura": (
-            f"Bajo efecto cero, los placebo se centran en {media:.2f} "
-            f"(DE {sd:.2f}); el ATE observado ({ate_obs:.2f}) está en el "
-            f"percentil {percentil:.1f} (p Monte Carlo = {p_valor:.3f})."
-        ),
-        "que_no_prueba": (
-            "No prueba ignorabilidad: un estimador confundido también puede "
-            "rechazar la nula de placebo. Evalúa calibración e implementación."
-        ),
+        "n_grupos": int(len(unique)),
+        "ate": float(values.mean()),
+        "se": float(values.std(ddof=1) / math.sqrt(len(values))),
+        "ic95": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
+        "advertencia": "Este bootstrap remuestrea grupos sobre CATE ya predichos; no reentrena el bosque.",
     }
 
 
-def control_negativo(col: dict, esquema: EsquemaCausal, aipw_fn: AipwFn,
-                     variable: str = "momage", semilla: int = 4242) -> dict:
-    """Placebo de resultado: permuta una covariable pre-tratamiento.
+def forest_diagnostics(
+    cate: np.ndarray,
+    propensity: np.ndarray,
+    treatment: np.ndarray,
+    groups: np.ndarray,
+    feature_importances: dict[str, float],
+    effect_low: np.ndarray | None = None,
+    effect_high: np.ndarray | None = None,
+) -> dict:
+    """Diagnósticos de soporte, tratamiento y distribución CATE."""
+    cate = np.asarray(cate, dtype=float).reshape(-1)
+    e = np.asarray(propensity, dtype=float).reshape(-1)
+    d = np.asarray(treatment, dtype=float).reshape(-1)
+    groups = np.asarray(groups).reshape(-1)
+    if not (len(cate) == len(e) == len(d) == len(groups)):
+        raise ValueError("diagnósticos con longitudes incompatibles")
+    e_clip = np.clip(e, 1e-6, 1 - 1e-6)
+    quantiles = np.quantile(cate, [0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99])
+    prop_quantiles = np.quantile(e_clip, [0.01, 0.05, 0.50, 0.95, 0.99])
+    overlap = (e_clip >= 0.05) & (e_clip <= 0.95)
+    top_features = sorted(feature_importances.items(), key=lambda item: -item[1])[:10]
+    result = {
+        "n": int(len(cate)),
+        "n_grupos": int(np.unique(groups).size),
+        "tratamiento_rate": float(d.mean()),
+        "propension": {
+            "min": float(e_clip.min()),
+            "max": float(e_clip.max()),
+            "quantiles": [float(x) for x in prop_quantiles],
+            "fraccion_solapamiento_005_095": float(overlap.mean()),
+            "advertencia": "Los rangos marginales no prueban soporte multivariable.",
+        },
+        "cate": {
+            "media": float(cate.mean()),
+            "sd": float(cate.std(ddof=1)),
+            "quantiles": [float(x) for x in quantiles],
+            "min": float(cate.min()),
+            "max": float(cate.max()),
+        },
+        "feature_importance_top10": {key: float(value) for key, value in top_features},
+    }
+    if effect_low is not None and effect_high is not None:
+        low = np.asarray(effect_low, dtype=float)
+        high = np.asarray(effect_high, dtype=float)
+        result["cate"]["ic95"] = {
+            "media_low": float(low.mean()),
+            "media_high": float(high.mean()),
+            "fraccion_ic_contiene_cero": float(np.mean((low <= 0) & (high >= 0))),
+        }
+    return result
 
-    Se permuta ``variable`` para romper cualquier relación con D y X y se usa
-    como pseudo-resultado. El efecto causal verdadero es cero por construcción.
-    No se reemplaza la covariable original en X: el pseudo-resultado viaja en
-    una clave aparte para evitar que el modelo de resultado se ajuste a sí mismo.
-    """
-    if variable not in col:
-        raise ValueError(f"variable de placebo ausente: {variable}")
-    rng = np.random.default_rng(semilla)
-    clave = "__placebo_outcome__"
-    col_neg = dict(col)
-    col_neg[clave] = rng.permutation(col[variable])
-    res = aipw_fn(col_neg, esquema, resultado=clave)
 
-    sd = float(np.std(col[variable], ddof=1))
-    umbral = 0.1 * sd
-    dentro = res["ic"][0] <= 0 <= res["ic"][1]
-    material = abs(float(res["ate"])) > umbral
-    ok = bool(dentro or not material)
-
+def placebo_group_permutation(
+    y: np.ndarray,
+    treatment: np.ndarray,
+    groups: np.ndarray,
+    observed_ate: float,
+    seed: int = 4242,
+    n_rep: int = 300,
+) -> dict:
+    """Placebo de asignación que intercambia el tratamiento dentro de cada par."""
+    y = np.asarray(y, dtype=float)
+    treatment = np.asarray(treatment, dtype=float)
+    groups = np.asarray(groups)
+    rng = np.random.default_rng(seed)
+    group_values = []
+    for group in np.unique(groups):
+        idx = groups == group
+        if int(treatment[idx].sum()) != 1 or int(idx.sum()) != 2:
+            return {"aplicable": False, "motivo": "se requieren pares completos 1:1"}
+        group_values.append((y[idx], idx))
+    placebos = np.empty(n_rep)
+    for rep in range(n_rep):
+        diffs = []
+        for values, _ in group_values:
+            sign = 1 if rng.random() < 0.5 else -1
+            diffs.append(sign * float(values[1] - values[0]))
+        placebos[rep] = float(np.mean(diffs))
+    p = float((1 + np.sum(np.abs(placebos) >= abs(observed_ate))) / (n_rep + 1))
     return {
-        "metodo": "placebo de resultado permutado",
-        "variable_base": variable,
-        "variable_permutada": clave,
-        "efecto": float(res["ate"]),
-        "ic95": [float(res["ic"][0]), float(res["ic"][1])],
-        "sd_variable": sd,
-        "umbral_material": umbral,
-        "dentro_de_cero": bool(dentro),
-        "material": bool(material),
-        "control_negativo_ok": ok,
-        "lectura": (
-            f"Se permutó {variable} y se usó como pseudo-resultado: efecto "
-            f"{res['ate']:.2f} (IC 95 % [{res['ic'][0]:.2f}, {res['ic'][1]:.2f}]). "
-            f"Umbral material: {umbral:.2f}."
-        ),
-        "que_no_prueba": (
-            "No prueba ignorabilidad ni ausencia de confusión. Es un diagnóstico "
-            "de calibración con un resultado sin relación causal con D."
-        ),
+        "metodo": "placebo por intercambio dentro de pair_id",
+        "aplicable": True,
+        "n_rep": int(n_rep),
+        "ate_observado": float(observed_ate),
+        "placebo_media": float(placebos.mean()),
+        "placebo_ic95": [float(np.quantile(placebos, 0.025)), float(np.quantile(placebos, 0.975))],
+        "p_valor_aprox": p,
+        "placebo_ok": bool(p <= 0.05),
+        "advertencia": "Evalúa calibración bajo intercambio pareado; no prueba ignorabilidad.",
+    }
+
+
+def resumen_sensibilidad(y, d, groups, ate, cate, propensity, feature_importances):
+    manski = cotas_manski(y, d, soporte=(0.0, 1.0))
+    rosenbaum = rosenbaum_sensibilidad_pareada(y, d, groups)
+    bootstrap = cluster_bootstrap_ci(cate, groups)
+    diagnostics = forest_diagnostics(cate, propensity, d, groups, feature_importances)
+    return {
+
+        "manski": manski,
+        "rosenbaum": rosenbaum,
+        "bootstrap_agrupado": bootstrap,
+        "diagnosticos_bosque": diagnostics,
+        "e_value": {
+            "aplicable": False,
+            "motivo": "El resultado de Twins es binario; no se usa el E-value continuo del prototipo anterior.",
+        },
+        "valor_robustez_ols": {
+            "aplicable": False,
+            "motivo": "El estimador principal ya no es OLS.",
+        },
+        "ate": float(ate),
+        "advertencia": "Ninguna sensibilidad convierte observaciones Twins en un efecto causal identificado.",
     }

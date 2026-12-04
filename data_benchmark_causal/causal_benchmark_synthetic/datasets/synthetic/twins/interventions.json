@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0-twins-exploratory",
+  "scenario_id": "synthetic_twins",
+  "source_of_truth": "none",
+  "no_potential_outcome_truth": true,
+  "targets": [
+    {
+      "type": "observational_binary_treatment_effect_candidate",
+      "treatment": "treatment",
+      "outcome": "outcome",
+      "estimand": "ATE candidate; not validated as causal",
+      "treatment_definition": "is_heavier within the same-sex twin pair",
+      "potential_outcomes_available": false,
+      "n_pairs": 71345,
+      "n_rows": 142690
+    }
+  ]
+}

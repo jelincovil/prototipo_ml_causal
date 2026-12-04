@@ -1,0 +1,25 @@
+digraph {
+  graph [rankdir=LR, bgcolor="white", pad=0.2, nodesep=0.35, ranksep=0.65];
+  node [shape=box, style=filled, fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#374151"];
+  pair_id [label="Identificador del par", fillcolor="#DBEAFE", color="#2563EB"];
+  gestational_age [label="Edad gestacional", fillcolor="#DBEAFE", color="#2563EB"];
+  birth_order [label="Orden de nacimiento del gemelo", fillcolor="#DBEAFE", color="#2563EB"];
+  zygosity_genetics [label="Cigosidad y diferencias genéticas fetales\n(latente/no medido)", fillcolor="#FDE68A", color="#B45309", shape=ellipse];
+  placental_function [label="Función placentaria, reparto placentario o insuficiencia placentaria\n(latente/no medido)", fillcolor="#FDE68A", color="#B45309", shape=ellipse];
+  is_heavier [label="Gemelo más pesado dentro del par", fillcolor="#DBEAFE", color="#2563EB"];
+  mortality [label="Mortalidad infantil durante el primer año", fillcolor="#DBEAFE", color="#2563EB"];
+  pair_id -> gestational_age;
+  pair_id -> placental_function;
+  pair_id -> is_heavier;
+  pair_id -> mortality;
+  gestational_age -> is_heavier;
+  gestational_age -> mortality;
+  birth_order -> is_heavier;
+  birth_order -> mortality;
+  zygosity_genetics -> is_heavier;
+  zygosity_genetics -> mortality;
+  placental_function -> is_heavier;
+  placental_function -> mortality;
+  is_heavier -> mortality;
+}

@@ -1,0 +1,559 @@
+{
+  "titulo": "DAGs causales clínicamente plausibles para Twins",
+  "version": "0.1.0",
+  "estado": "propuestas exploratorias; no son DAGs identificados ni validados",
+  "proposito": "Reunir hipótesis causales alternativas para estudiar peso al nacer, edad gestacional, atención prenatal, riesgos maternos y mortalidad infantil en pares de gemelos.",
+  "unidad_recomendada": "bebé anidado en pair_id; las inferencias deben respetar la dependencia dentro del par",
+  "poblacion_del_archivo": "pares de gemelos del mismo sexo nacidos en Estados Unidos entre 1989 y 1991",
+  "convenciones": {
+    "edge": "Cada arista [origen, destino] representa una hipótesis causal directa o una relación estructural propuesta.",
+    "latent": "observado_en_dataset=false indica que la variable no está disponible directamente o no está medida de forma suficiente.",
+    "pair_level": "Las variables compartidas por el par deben distinguirse de las variables específicas de cada bebé.",
+    "treatment_warning": "Peso al nacer y bajo peso al nacer son exposiciones observacionales; una intervención causal debe definirse antes de interpretar el estimando.",
+    "not_identifiability": "La presencia de una variable en un DAG no implica que esté medida, que sea suficiente para ajuste ni que el efecto sea identificable."
+  },
+  "literatura": [
+    {
+      "id": "almond_chay_lee_2005",
+      "referencia": "Almond, D., Chay, K. Y., & Lee, D. S. (2005). The Costs of Low Birth Weight. Quarterly Journal of Economics, 120(3), 1031-1083.",
+      "url": "https://www.nber.org/papers/w10552",
+      "uso": "Motiva el contraste entre peso al nacer y mortalidad, el uso de diferencias dentro de pares y el control de heterogeneidad materna compartida."
+    },
+    {
+      "id": "dowhy_twins",
+      "referencia": "DoWhy documentation, Twins example, basado en el benchmark de Louizos et al.",
+      "url": "https://www.pywhy.org/dowhy/main/example_notebooks/dowhy_twins_example.html",
+      "uso": "Define una formulación de referencia con mortalidad como resultado, is_heavier como tratamiento y gestat10 como confusor principal, restringiendo a pares de bajo peso."
+    },
+    {
+      "id": "ananth_platt_2004",
+      "referencia": "Ananth, C. V., & Platt, R. W. Reexamining the effects of gestational age, fetal growth, and maternal smoking on neonatal mortality.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC535930/",
+      "uso": "Motiva separar edad gestacional, crecimiento fetal y tabaquismo en lugar de interpretar bajo peso como una causa única."
+    },
+    {
+      "id": "ananth_srinivas_smulian_2005",
+      "referencia": "Ananth, C. V., Srinivas, N., & Smulian, J. C. The complex inter-relationship of preterm birth, fetal growth, and infant mortality in twin gestations.",
+      "url": "https://www.ajog.org/article/S0002-9378(04)01467-X/fulltext",
+      "uso": "Motiva DAGs específicos para gestación, crecimiento fetal, complicaciones placentarias y mortalidad en embarazos gemelares."
+    },
+    {
+      "id": "basso_wilcox_weinberg_2006",
+      "referencia": "Basso, O., Wilcox, A. J., & Weinberg, C. R. Birth Weight and Mortality: Causality or Confounding? American Journal of Epidemiology, 164(4), 303-311.",
+      "url": "https://academic.oup.com/aje/article/164/4/303/84246",
+      "uso": "Motiva incluir malformaciones, infecciones, anomalías fetales y placentarias como causas comunes potenciales de peso y mortalidad."
+    },
+    {
+      "id": "hernandez_diaz_schisterman_hernan_2006",
+      "referencia": "Hernández-Díaz, S., Schisterman, E. F., & Hernán, M. A. The Birth Weight Paradox Uncovered? American Journal of Epidemiology.",
+      "url": "https://doi.org/10.1093/aje/kwj275",
+      "uso": "Motiva evitar ajustar mecánicamente por peso al nacer cuando el tratamiento es una exposición prenatal y considerar mediación, colisión y causas comunes."
+    }
+  ],
+  "catalogo_nodos": {
+    "pair_id": {
+      "etiqueta": "Identificador del par",
+      "observado_en_dataset": true,
+      "columnas": ["índice de fila compartido por X, T e Y"],
+      "nivel": "par",
+      "rol": "agrupación; no predictor clínico"
+    },
+    "infant": {
+      "etiqueta": "Bebé dentro del par",
+      "observado_en_dataset": true,
+      "columnas": ["infant_id_0", "infant_id_1"],
+      "nivel": "bebé",
+      "rol": "unidad; no predictor"
+    },
+    "birth_weight": {
+      "etiqueta": "Peso al nacer en gramos",
+      "observado_en_dataset": true,
+      "columnas": ["dbirwt_0", "dbirwt_1"],
+      "nivel": "bebé",
+      "rol": "exposición continua o mediador según el DAG"
+    },
+    "low_birth_weight": {
+      "etiqueta": "Bajo peso al nacer",
+      "observado_en_dataset": true,
+      "derivacion": "birth_weight < 2500 g",
+      "nivel": "bebé",
+      "rol": "exposición binaria o mediador"
+    },
+    "is_heavier": {
+      "etiqueta": "Gemelo más pesado dentro del par",
+      "observado_en_dataset": true,
+      "derivacion": "1 para dbirwt_1 y 0 para dbirwt_0 después de pasar a formato largo",
+      "nivel": "bebé",
+      "rol": "tratamiento del benchmark de DoWhy; no equivale automáticamente a una intervención clínica"
+    },
+    "mortality": {
+      "etiqueta": "Mortalidad infantil durante el primer año",
+      "observado_en_dataset": true,
+      "columnas": ["mort_0", "mort_1"],
+      "nivel": "bebé",
+      "rol": "resultado binario"
+    },
+    "maternal_age": {
+      "etiqueta": "Edad materna",
+      "observado_en_dataset": true,
+      "columnas": ["mager8"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "maternal_education": {
+      "etiqueta": "Educación materna",
+      "observado_en_dataset": true,
+      "columnas": ["meduc6"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "paternal_education": {
+      "etiqueta": "Educación paterna",
+      "observado_en_dataset": true,
+      "columnas": ["feduc6"],
+      "nivel": "par/familia",
+      "rol": "confusor potencial"
+    },
+    "race_ethnicity": {
+      "etiqueta": "Raza o grupo étnico de madre, padre y bebé",
+      "observado_en_dataset": true,
+      "columnas": ["mrace", "frace", "crace", "ormoth", "orfath"],
+      "nivel": "par/familia",
+      "rol": "confusor potencial o proxy social; no interpretación biológica automática"
+    },
+    "socioeconomic_context": {
+      "etiqueta": "Contexto socioeconómico familiar",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "par/familia",
+      "rol": "causa latente o parcialmente medida"
+    },
+    "marital_status": {
+      "etiqueta": "Estado civil materno",
+      "observado_en_dataset": true,
+      "columnas": ["dmar"],
+      "nivel": "par/familia",
+      "rol": "confusor potencial"
+    },
+    "parity": {
+      "etiqueta": "Nacimientos previos y paridad",
+      "observado_en_dataset": true,
+      "columnas": ["dlivord_min", "dtotord_min"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "smoking": {
+      "etiqueta": "Tabaquismo durante el embarazo",
+      "observado_en_dataset": true,
+      "columnas": ["tobacco", "cigar6"],
+      "nivel": "par/madre",
+      "rol": "confusor, exposición alternativa o mediador según la pregunta"
+    },
+    "alcohol": {
+      "etiqueta": "Consumo de alcohol durante el embarazo",
+      "observado_en_dataset": true,
+      "columnas": ["alcohol", "drink5"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "prenatal_care": {
+      "etiqueta": "Inicio y cantidad de atención prenatal",
+      "observado_en_dataset": true,
+      "columnas": ["mpre5", "nprevistq", "adequacy"],
+      "nivel": "par/madre",
+      "rol": "confusor, mediador o indicador de riesgo"
+    },
+    "gestational_age": {
+      "etiqueta": "Edad gestacional",
+      "observado_en_dataset": true,
+      "columnas": ["gestat10"],
+      "nivel": "bebé/par",
+      "rol": "confusor potencial, mediador o variable de estratificación"
+    },
+    "preterm": {
+      "etiqueta": "Prematuridad o antecedente de prematuridad",
+      "observado_en_dataset": true,
+      "columnas": ["preterm"],
+      "nivel": "par/madre; la codificación debe verificarse",
+      "rol": "confusor o proxy de riesgo"
+    },
+    "fetal_growth": {
+      "etiqueta": "Restricción del crecimiento fetal",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "bebé",
+      "rol": "causa común o mediador; no equivale sin más a bajo peso"
+    },
+    "maternal_hypertension": {
+      "etiqueta": "Hipertensión materna crónica o asociada al embarazo",
+      "observado_en_dataset": true,
+      "columnas": ["chyper", "phyper"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "maternal_diabetes": {
+      "etiqueta": "Diabetes materna",
+      "observado_en_dataset": true,
+      "columnas": ["diabetes"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "maternal_medical_risk": {
+      "etiqueta": "Otros riesgos médicos maternos",
+      "observado_en_dataset": true,
+      "columnas": ["anemia", "renal", "hemo", "herpes", "rh", "uterine", "othermr"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "infection": {
+      "etiqueta": "Infección o inflamación durante el embarazo",
+      "observado_en_dataset": false,
+      "columnas": ["herpes como indicador parcial"],
+      "nivel": "par/madre",
+      "rol": "confusor potencial"
+    },
+    "sex": {
+      "etiqueta": "Sexo del bebé",
+      "observado_en_dataset": true,
+      "columnas": ["csex"],
+      "nivel": "par; el archivo está restringido a pares del mismo sexo",
+      "rol": "confusor potencial entre pares, sin variación dentro del par"
+    },
+    "birth_order": {
+      "etiqueta": "Orden de nacimiento del gemelo",
+      "observado_en_dataset": true,
+      "columnas": ["bord_0", "bord_1"],
+      "nivel": "bebé",
+      "rol": "confusor o predictor de asignación relativa"
+    },
+    "zygosity_genetics": {
+      "etiqueta": "Cigosidad y diferencias genéticas fetales",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "par/bebé",
+      "rol": "confusor no observado potencial"
+    },
+    "fetal_health": {
+      "etiqueta": "Salud fetal basal o malformación congénita",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "bebé",
+      "rol": "causa común potencial de peso y mortalidad"
+    },
+    "placental_function": {
+      "etiqueta": "Función placentaria, reparto placentario o insuficiencia placentaria",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "par/bebé",
+      "rol": "causa común potencial de crecimiento y mortalidad"
+    },
+    "twin_complication": {
+      "etiqueta": "Complicación específica de gestación gemelar, como desequilibrio placentario",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "par/bebé",
+      "rol": "causa común o modificador de efecto"
+    },
+    "fetal_distress": {
+      "etiqueta": "Sufrimiento fetal o indicación clínica de intervención",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "bebé",
+      "rol": "confusor de atención perinatal y resultado"
+    },
+    "delivery_care": {
+      "etiqueta": "Lugar, asistencia y atención del parto",
+      "observado_en_dataset": true,
+      "columnas": ["pldel", "birattnd"],
+      "nivel": "bebé/par",
+      "rol": "exposición alternativa, mediador o variable afectada por riesgo"
+    },
+    "neonatal_care": {
+      "etiqueta": "Cuidados intensivos o tratamiento neonatal",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "bebé",
+      "rol": "mediador potencial y variable dependiente de gravedad"
+    },
+    "selection_alive_linked": {
+      "etiqueta": "Selección por nacimiento vivo y enlace nacimiento-muerte",
+      "observado_en_dataset": false,
+      "columnas": [],
+      "nivel": "bebé/par",
+      "rol": "selección potencial de la población analizada"
+    },
+    "calendar_year": {
+      "etiqueta": "Año de nacimiento",
+      "observado_en_dataset": true,
+      "columnas": ["data_year"],
+      "nivel": "par",
+      "rol": "confusor contextual o causa de cambios en atención"
+    }
+  },
+  "dags": [
+    {
+      "id": "twins_dag_01_birth_weight_total_effect",
+      "titulo": "Efecto total del peso al nacer sobre mortalidad",
+      "pregunta": "¿Qué ocurriría con la mortalidad infantil si el peso al nacer de un bebé fuera mayor?",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos": ["maternal_age", "maternal_education", "race_ethnicity", "socioeconomic_context", "smoking", "prenatal_care", "gestational_age", "fetal_health", "placental_function", "birth_weight", "mortality"],
+      "aristas": [["maternal_age", "birth_weight"], ["maternal_age", "mortality"], ["maternal_education", "birth_weight"], ["maternal_education", "mortality"], ["race_ethnicity", "birth_weight"], ["race_ethnicity", "mortality"], ["socioeconomic_context", "smoking"], ["socioeconomic_context", "prenatal_care"], ["socioeconomic_context", "birth_weight"], ["socioeconomic_context", "mortality"], ["smoking", "birth_weight"], ["smoking", "mortality"], ["prenatal_care", "birth_weight"], ["prenatal_care", "mortality"], ["gestational_age", "birth_weight"], ["gestational_age", "mortality"], ["fetal_health", "birth_weight"], ["fetal_health", "mortality"], ["placental_function", "birth_weight"], ["placental_function", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "Resume el problema causal clásico y explicita que las asociaciones de peso pueden estar mezcladas con factores maternos, gestacionales, fetales y placentarios.",
+      "base_literatura": ["almond_chay_lee_2005", "basso_wilcox_weinberg_2006"]
+    },
+    {
+      "id": "twins_dag_02_low_birth_weight_binary",
+      "titulo": "Bajo peso al nacer como exposición binaria",
+      "pregunta": "¿Cuál es el efecto de nacer con peso menor de 2500 g sobre la mortalidad infantil?",
+      "tratamiento": "low_birth_weight",
+      "resultado": "mortality",
+      "nodos": ["gestational_age", "fetal_growth", "smoking", "maternal_medical_risk", "fetal_health", "low_birth_weight", "mortality"],
+      "aristas": [["gestational_age", "low_birth_weight"], ["gestational_age", "mortality"], ["fetal_growth", "low_birth_weight"], ["fetal_growth", "mortality"], ["smoking", "low_birth_weight"], ["smoking", "mortality"], ["maternal_medical_risk", "low_birth_weight"], ["maternal_medical_risk", "mortality"], ["fetal_health", "low_birth_weight"], ["fetal_health", "mortality"], ["low_birth_weight", "mortality"]],
+      "justificacion": "Permite una exposición clínica sencilla, pero mantiene separadas prematuridad y restricción del crecimiento, que no son equivalentes a bajo peso.",
+      "base_literatura": ["ananth_platt_2004", "basso_wilcox_weinberg_2006", "hernandez_diaz_schisterman_hernan_2006"]
+    },
+    {
+      "id": "twins_dag_03_heavier_twin_benchmark",
+      "titulo": "Comparación del gemelo pesado frente al ligero",
+      "pregunta": "¿Difiere la mortalidad entre el gemelo más pesado y el más ligero dentro de un par?",
+      "tratamiento": "is_heavier",
+      "resultado": "mortality",
+      "nodos": ["pair_id", "gestational_age", "birth_order", "zygosity_genetics", "placental_function", "is_heavier", "mortality"],
+      "aristas": [["pair_id", "gestational_age"], ["pair_id", "placental_function"], ["pair_id", "is_heavier"], ["pair_id", "mortality"], ["gestational_age", "is_heavier"], ["gestational_age", "mortality"], ["birth_order", "is_heavier"], ["birth_order", "mortality"], ["zygosity_genetics", "is_heavier"], ["zygosity_genetics", "mortality"], ["placental_function", "is_heavier"], ["placental_function", "mortality"], ["is_heavier", "mortality"]],
+      "justificacion": "Es la formulación de comparación intra-par usada por el benchmark de Twins; el par controla factores compartidos, pero pueden quedar diferencias fetales y placentarias.",
+      "base_literatura": ["almond_chay_lee_2005", "dowhy_twins"]
+    },
+    {
+      "id": "twins_dag_04_gestational_age",
+      "titulo": "Efecto de la edad gestacional sobre mortalidad",
+      "pregunta": "¿Cómo cambia la mortalidad al prolongar la gestación?",
+      "tratamiento": "gestational_age",
+      "resultado": "mortality",
+      "nodos": ["maternal_medical_risk", "infection", "twin_complication", "fetal_health", "gestational_age", "birth_weight", "mortality"],
+      "aristas": [["maternal_medical_risk", "gestational_age"], ["maternal_medical_risk", "mortality"], ["infection", "gestational_age"], ["infection", "mortality"], ["twin_complication", "gestational_age"], ["twin_complication", "mortality"], ["fetal_health", "gestational_age"], ["fetal_health", "mortality"], ["gestational_age", "birth_weight"], ["gestational_age", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "La edad gestacional es un eje clínico propio y el peso puede actuar como mediador parcial de su relación con mortalidad.",
+      "base_literatura": ["ananth_platt_2004", "ananth_srinivas_smulian_2005"]
+    },
+    {
+      "id": "twins_dag_05_smoking_total_effect",
+      "titulo": "Efecto total del tabaquismo prenatal",
+      "pregunta": "¿Cuál es el efecto de fumar durante el embarazo sobre la mortalidad infantil?",
+      "tratamiento": "smoking",
+      "resultado": "mortality",
+      "nodos": ["socioeconomic_context", "maternal_age", "smoking", "gestational_age", "birth_weight", "fetal_growth", "mortality"],
+      "aristas": [["socioeconomic_context", "smoking"], ["socioeconomic_context", "mortality"], ["maternal_age", "smoking"], ["maternal_age", "mortality"], ["smoking", "gestational_age"], ["smoking", "birth_weight"], ["smoking", "fetal_growth"], ["smoking", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"], ["fetal_growth", "mortality"]],
+      "justificacion": "El peso, el crecimiento fetal y la edad gestacional se muestran como posibles vías mediadoras; no deben ajustarse automáticamente si se busca el efecto total del tabaquismo.",
+      "base_literatura": ["almond_chay_lee_2005", "ananth_platt_2004", "hernandez_diaz_schisterman_hernan_2006"]
+    },
+    {
+      "id": "twins_dag_06_prenatal_care",
+      "titulo": "Atención prenatal y mortalidad",
+      "pregunta": "¿Qué efecto tiene iniciar antes y recibir más atención prenatal sobre la mortalidad?",
+      "tratamiento": "prenatal_care",
+      "resultado": "mortality",
+      "nodos": ["socioeconomic_context", "maternal_medical_risk", "prenatal_care", "gestational_age", "birth_weight", "mortality"],
+      "aristas": [["socioeconomic_context", "prenatal_care"], ["socioeconomic_context", "mortality"], ["maternal_medical_risk", "prenatal_care"], ["maternal_medical_risk", "mortality"], ["prenatal_care", "gestational_age"], ["prenatal_care", "birth_weight"], ["prenatal_care", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "La utilización de servicios está fuertemente condicionada por acceso, riesgo y contexto social, y puede influir a través de gestación y crecimiento.",
+      "base_literatura": ["ananth_srinivas_smulian_2005", "hernandez_diaz_schisterman_hernan_2006"]
+    },
+    {
+      "id": "twins_dag_07_maternal_hypertension",
+      "titulo": "Hipertensión materna, crecimiento y mortalidad",
+      "pregunta": "¿Cuál es el efecto de la hipertensión materna sobre la mortalidad infantil?",
+      "tratamiento": "maternal_hypertension",
+      "resultado": "mortality",
+      "nodos": ["maternal_age", "maternal_hypertension", "placental_function", "gestational_age", "fetal_growth", "birth_weight", "mortality"],
+      "aristas": [["maternal_age", "maternal_hypertension"], ["maternal_age", "mortality"], ["maternal_hypertension", "placental_function"], ["maternal_hypertension", "gestational_age"], ["maternal_hypertension", "fetal_growth"], ["maternal_hypertension", "birth_weight"], ["maternal_hypertension", "mortality"], ["placental_function", "birth_weight"], ["placental_function", "mortality"], ["gestational_age", "mortality"], ["fetal_growth", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "La hipertensión puede alterar placenta, duración de la gestación y crecimiento, además de asociarse directamente con riesgo perinatal.",
+      "base_literatura": ["ananth_srinivas_smulian_2005"]
+    },
+    {
+      "id": "twins_dag_08_maternal_diabetes",
+      "titulo": "Diabetes materna y resultado infantil",
+      "pregunta": "¿Cuál es el efecto de diabetes materna sobre mortalidad, considerando peso y prematuridad?",
+      "tratamiento": "maternal_diabetes",
+      "resultado": "mortality",
+      "nodos": ["maternal_age", "maternal_diabetes", "gestational_age", "birth_weight", "fetal_health", "mortality"],
+      "aristas": [["maternal_age", "maternal_diabetes"], ["maternal_age", "mortality"], ["maternal_diabetes", "gestational_age"], ["maternal_diabetes", "birth_weight"], ["maternal_diabetes", "fetal_health"], ["maternal_diabetes", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"], ["fetal_health", "mortality"]],
+      "justificacion": "La diabetes puede afectar crecimiento fetal, parto y salud neonatal; se representa sin imponer si el peso es mediador o parte del efecto total.",
+      "base_literatura": ["basso_wilcox_weinberg_2006", "ananth_platt_2004"]
+    },
+    {
+      "id": "twins_dag_09_maternal_age",
+      "titulo": "Edad materna y mortalidad infantil",
+      "pregunta": "¿Cómo se relaciona causalmente la edad materna con la mortalidad infantil?",
+      "tratamiento": "maternal_age",
+      "resultado": "mortality",
+      "nodos": ["maternal_age", "socioeconomic_context", "maternal_medical_risk", "prenatal_care", "gestational_age", "birth_weight", "mortality"],
+      "aristas": [["socioeconomic_context", "maternal_age"], ["socioeconomic_context", "prenatal_care"], ["socioeconomic_context", "mortality"], ["maternal_age", "maternal_medical_risk"], ["maternal_age", "prenatal_care"], ["maternal_age", "gestational_age"], ["maternal_age", "birth_weight"], ["maternal_age", "mortality"], ["maternal_medical_risk", "mortality"], ["prenatal_care", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "La edad materna es un determinante basal que puede operar mediante riesgos médicos, acceso a cuidado, gestación y crecimiento.",
+      "base_literatura": ["almond_chay_lee_2005", "ananth_platt_2004"]
+    },
+    {
+      "id": "twins_dag_10_socioeconomic_context",
+      "titulo": "Contexto socioeconómico y supervivencia",
+      "pregunta": "¿Qué efecto tendría mejorar el contexto socioeconómico familiar sobre la mortalidad infantil?",
+      "tratamiento": "socioeconomic_context",
+      "resultado": "mortality",
+      "nodos": ["socioeconomic_context", "maternal_education", "paternal_education", "smoking", "prenatal_care", "maternal_medical_risk", "birth_weight", "mortality"],
+      "aristas": [["socioeconomic_context", "maternal_education"], ["socioeconomic_context", "paternal_education"], ["socioeconomic_context", "smoking"], ["socioeconomic_context", "prenatal_care"], ["socioeconomic_context", "birth_weight"], ["socioeconomic_context", "mortality"], ["maternal_education", "smoking"], ["maternal_education", "prenatal_care"], ["maternal_education", "mortality"], ["paternal_education", "mortality"], ["smoking", "birth_weight"], ["smoking", "mortality"], ["prenatal_care", "mortality"], ["maternal_medical_risk", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "Representa el modelo social de determinantes de salud y deja explícito que las variables educativas son proxies incompletos del contexto socioeconómico.",
+      "base_literatura": ["almond_chay_lee_2005", "hernandez_diaz_schisterman_hernan_2006"]
+    },
+    {
+      "id": "twins_dag_11_preterm_birth",
+      "titulo": "Prematuridad y mortalidad",
+      "pregunta": "¿Cuál es el efecto de nacer prematuramente sobre la mortalidad infantil?",
+      "tratamiento": "preterm",
+      "resultado": "mortality",
+      "nodos": ["infection", "maternal_medical_risk", "twin_complication", "preterm", "gestational_age", "birth_weight", "mortality"],
+      "aristas": [["infection", "preterm"], ["infection", "mortality"], ["maternal_medical_risk", "preterm"], ["maternal_medical_risk", "mortality"], ["twin_complication", "preterm"], ["twin_complication", "mortality"], ["preterm", "gestational_age"], ["preterm", "birth_weight"], ["preterm", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "La prematuridad es una exposición clínica distinta del bajo peso y puede compartir vías con peso, edad gestacional y complicaciones gemelares.",
+      "base_literatura": ["ananth_platt_2004", "ananth_srinivas_smulian_2005"]
+    },
+    {
+      "id": "twins_dag_12_fetal_growth_restriction",
+      "titulo": "Restricción del crecimiento fetal",
+      "pregunta": "¿Cuál es el efecto del crecimiento fetal restringido sobre la mortalidad, separándolo de la prematuridad?",
+      "tratamiento": "fetal_growth",
+      "resultado": "mortality",
+      "nodos": ["gestational_age", "maternal_hypertension", "placental_function", "smoking", "fetal_growth", "birth_weight", "mortality"],
+      "aristas": [["gestational_age", "fetal_growth"], ["gestational_age", "mortality"], ["maternal_hypertension", "fetal_growth"], ["maternal_hypertension", "mortality"], ["placental_function", "fetal_growth"], ["placental_function", "mortality"], ["smoking", "fetal_growth"], ["smoking", "mortality"], ["fetal_growth", "birth_weight"], ["fetal_growth", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "Distingue tamaño fetal de duración gestacional; el dataset no contiene una medida directa completa de crecimiento fetal.",
+      "base_literatura": ["ananth_platt_2004", "ananth_srinivas_smulian_2005"]
+    },
+    {
+      "id": "twins_dag_13_fetal_anomaly",
+      "titulo": "Salud fetal o malformación como causa común",
+      "pregunta": "¿Cuánto de la asociación entre peso y mortalidad puede deberse a salud fetal basal no observada?",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos": ["fetal_health", "birth_weight", "mortality", "gestational_age", "fetal_growth"],
+      "aristas": [["fetal_health", "birth_weight"], ["fetal_health", "gestational_age"], ["fetal_health", "mortality"], ["gestational_age", "birth_weight"], ["gestational_age", "mortality"], ["fetal_growth", "birth_weight"], ["fetal_growth", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "Incluye malformaciones, enfermedad fetal o vulnerabilidad basal como causas comunes plausibles; son una fuente central de confusión residual.",
+      "base_literatura": ["basso_wilcox_weinberg_2006", "conley_strully_bennett_2003"]
+    },
+    {
+      "id": "twins_dag_14_genetic_difference",
+      "titulo": "Genética, peso y mortalidad dentro del par",
+      "pregunta": "¿Puede una diferencia genética fetal explicar simultáneamente menor peso y mayor mortalidad?",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos": ["pair_id", "zygosity_genetics", "birth_weight", "fetal_health", "mortality"],
+      "aristas": [["pair_id", "zygosity_genetics"], ["zygosity_genetics", "birth_weight"], ["zygosity_genetics", "fetal_health"], ["zygosity_genetics", "mortality"], ["fetal_health", "birth_weight"], ["fetal_health", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "Los gemelos comparten madre, pero no necesariamente toda la carga genética; la cigosidad no está disponible en estos archivos.",
+      "base_literatura": ["almond_chay_lee_2005", "conley_strully_bennett_2003"]
+    },
+    {
+      "id": "twins_dag_15_placental_function",
+      "titulo": "Placenta, distribución intrauterina y resultado",
+      "pregunta": "¿Cómo puede la función o distribución placentaria afectar peso y mortalidad?",
+      "tratamiento": "placental_function",
+      "resultado": "mortality",
+      "nodos": ["twin_complication", "placental_function", "birth_weight", "gestational_age", "mortality"],
+      "aristas": [["twin_complication", "placental_function"], ["twin_complication", "gestational_age"], ["twin_complication", "mortality"], ["placental_function", "birth_weight"], ["placental_function", "gestational_age"], ["placental_function", "mortality"], ["gestational_age", "birth_weight"], ["gestational_age", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "Representa mecanismos propios de embarazos gemelares, incluidos reparto placentario desigual e insuficiencia placentaria.",
+      "base_literatura": ["ananth_srinivas_smulian_2005"]
+    },
+    {
+      "id": "twins_dag_16_birth_order",
+      "titulo": "Orden de nacimiento y mortalidad",
+      "pregunta": "¿Tiene el orden de nacimiento un efecto sobre la mortalidad, directa o indirectamente?",
+      "tratamiento": "birth_order",
+      "resultado": "mortality",
+      "nodos": ["pair_id", "birth_order", "placental_function", "birth_weight", "delivery_care", "mortality"],
+      "aristas": [["pair_id", "birth_order"], ["pair_id", "placental_function"], ["pair_id", "delivery_care"], ["placental_function", "birth_weight"], ["placental_function", "mortality"], ["birth_order", "birth_weight"], ["birth_order", "delivery_care"], ["birth_order", "mortality"], ["birth_weight", "mortality"], ["delivery_care", "mortality"]],
+      "justificacion": "El orden puede influir en posición, asistencia y peso; además sirve para estudiar la intercambiabilidad de los gemelos.",
+      "base_literatura": ["almond_chay_lee_2005"]
+    },
+    {
+      "id": "twins_dag_17_sex_between_pairs",
+      "titulo": "Sexo y mortalidad entre pares del mismo sexo",
+      "pregunta": "¿Cómo se relaciona el sexo del par con peso y mortalidad en la población seleccionada?",
+      "tratamiento": "sex",
+      "resultado": "mortality",
+      "nodos": ["sex", "gestational_age", "birth_weight", "fetal_health", "mortality", "selection_alive_linked"],
+      "aristas": [["sex", "gestational_age"], ["sex", "birth_weight"], ["sex", "fetal_health"], ["sex", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"], ["fetal_health", "mortality"], ["sex", "selection_alive_linked"], ["selection_alive_linked", "mortality"]],
+      "justificacion": "El archivo solo contiene pares del mismo sexo, por lo que este DAG es una hipótesis entre pares y no una comparación de sexo dentro del par.",
+      "base_literatura": ["basso_wilcox_weinberg_2006"]
+    },
+    {
+      "id": "twins_dag_18_delivery_care",
+      "titulo": "Atención del parto y mortalidad con gravedad fetal",
+      "pregunta": "¿Qué efecto tiene la atención del parto sobre la mortalidad, separándola de la indicación clínica?",
+      "tratamiento": "delivery_care",
+      "resultado": "mortality",
+      "nodos": ["maternal_medical_risk", "fetal_distress", "birth_weight", "gestational_age", "delivery_care", "mortality"],
+      "aristas": [["maternal_medical_risk", "fetal_distress"], ["maternal_medical_risk", "delivery_care"], ["maternal_medical_risk", "mortality"], ["fetal_distress", "delivery_care"], ["fetal_distress", "mortality"], ["birth_weight", "fetal_distress"], ["birth_weight", "mortality"], ["gestational_age", "fetal_distress"], ["gestational_age", "mortality"], ["delivery_care", "mortality"]],
+      "justificacion": "Explicita la confusión por indicación: los bebés con mayor riesgo reciben intervenciones distintas. `pldel` y `birattnd` no deben interpretarse automáticamente como exposiciones pretratamiento del peso.",
+      "base_literatura": ["ananth_srinivas_smulian_2005", "basso_wilcox_weinberg_2006"]
+    },
+    {
+      "id": "twins_dag_19_neonatal_care",
+      "titulo": "Cuidados neonatales como mediador y respuesta a gravedad",
+      "pregunta": "¿Cuál es el efecto de los cuidados neonatales sobre la supervivencia?",
+      "tratamiento": "neonatal_care",
+      "resultado": "mortality",
+      "nodos": ["fetal_health", "birth_weight", "gestational_age", "fetal_distress", "neonatal_care", "mortality"],
+      "aristas": [["fetal_health", "birth_weight"], ["fetal_health", "neonatal_care"], ["fetal_health", "mortality"], ["birth_weight", "neonatal_care"], ["birth_weight", "mortality"], ["gestational_age", "neonatal_care"], ["gestational_age", "mortality"], ["fetal_distress", "neonatal_care"], ["fetal_distress", "mortality"], ["neonatal_care", "mortality"]],
+      "justificacion": "Los cuidados neonatales pueden salvar vidas, pero también son asignados por gravedad; el dataset no mide esta exposición, por lo que el DAG sirve como hipótesis clínica.",
+      "base_literatura": ["basso_wilcox_weinberg_2006", "ananth_platt_2004"]
+    },
+    {
+      "id": "twins_dag_20_selection_linked_births",
+      "titulo": "Selección por nacimiento vivo y enlace de mortalidad",
+      "pregunta": "¿Cómo podría la selección de nacimientos observados afectar la relación entre peso y mortalidad?",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos": ["fetal_health", "birth_weight", "mortality", "selection_alive_linked", "gestational_age", "twin_complication"],
+      "aristas": [["fetal_health", "birth_weight"], ["fetal_health", "mortality"], ["fetal_health", "selection_alive_linked"], ["gestational_age", "birth_weight"], ["gestational_age", "mortality"], ["gestational_age", "selection_alive_linked"], ["twin_complication", "birth_weight"], ["twin_complication", "mortality"], ["twin_complication", "selection_alive_linked"], ["birth_weight", "mortality"], ["birth_weight", "selection_alive_linked"], ["selection_alive_linked", "mortality"]],
+      "justificacion": "La cohorte se observa a través de registros de nacidos vivos y enlace con defunciones; la selección puede cambiar la población objetivo y abrir asociaciones espurias.",
+      "base_literatura": ["hernandez_diaz_schisterman_hernan_2006", "almond_chay_lee_2005"]
+    },
+    {
+      "id": "twins_dag_21_maternal_medical_risk_bundle",
+      "titulo": "Riesgo médico materno agregado",
+      "pregunta": "¿Cuál es la relación causal del conjunto de riesgos médicos maternos con mortalidad infantil?",
+      "tratamiento": "maternal_medical_risk",
+      "resultado": "mortality",
+      "nodos": ["maternal_age", "smoking", "prenatal_care", "maternal_medical_risk", "gestational_age", "birth_weight", "fetal_health", "mortality"],
+      "aristas": [["maternal_age", "maternal_medical_risk"], ["maternal_age", "mortality"], ["smoking", "maternal_medical_risk"], ["smoking", "mortality"], ["prenatal_care", "maternal_medical_risk"], ["prenatal_care", "mortality"], ["maternal_medical_risk", "gestational_age"], ["maternal_medical_risk", "birth_weight"], ["maternal_medical_risk", "fetal_health"], ["maternal_medical_risk", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"], ["fetal_health", "mortality"]],
+      "justificacion": "Agrupa condiciones registradas como diabetes, hipertensión, anemia, herpes, enfermedad renal y otros riesgos, reconociendo que cada componente podría tener mecanismos distintos.",
+      "base_literatura": ["ananth_srinivas_smulian_2005", "basso_wilcox_weinberg_2006"]
+    },
+    {
+      "id": "twins_dag_22_birth_year_context",
+      "titulo": "Año de nacimiento y cambios contextuales",
+      "pregunta": "¿Cómo afectan el año y el contexto histórico a peso, atención y mortalidad?",
+      "tratamiento": "calendar_year",
+      "resultado": "mortality",
+      "nodos": ["calendar_year", "socioeconomic_context", "prenatal_care", "delivery_care", "birth_weight", "mortality"],
+      "aristas": [["calendar_year", "socioeconomic_context"], ["calendar_year", "prenatal_care"], ["calendar_year", "delivery_care"], ["calendar_year", "birth_weight"], ["calendar_year", "mortality"], ["socioeconomic_context", "prenatal_care"], ["socioeconomic_context", "birth_weight"], ["socioeconomic_context", "mortality"], ["prenatal_care", "birth_weight"], ["prenatal_care", "mortality"], ["delivery_care", "mortality"], ["birth_weight", "mortality"]],
+      "justificacion": "El año puede representar cambios en prácticas obstétricas, atención neonatal, composición poblacional y medición, no una causa biológica aislada.",
+      "base_literatura": ["almond_chay_lee_2005"]
+    },
+    {
+      "id": "twins_dag_23_alcohol_and_smoking",
+      "titulo": "Conductas prenatales combinadas",
+      "pregunta": "¿Cuál es el efecto conjunto de tabaquismo y alcohol prenatal sobre mortalidad?",
+      "tratamiento": "smoking",
+      "resultado": "mortality",
+      "nodos": ["socioeconomic_context", "alcohol", "smoking", "gestational_age", "birth_weight", "fetal_health", "mortality"],
+      "aristas": [["socioeconomic_context", "alcohol"], ["socioeconomic_context", "smoking"], ["socioeconomic_context", "mortality"], ["alcohol", "smoking"], ["alcohol", "gestational_age"], ["alcohol", "birth_weight"], ["alcohol", "fetal_health"], ["alcohol", "mortality"], ["smoking", "gestational_age"], ["smoking", "birth_weight"], ["smoking", "fetal_health"], ["smoking", "mortality"], ["gestational_age", "mortality"], ["birth_weight", "mortality"], ["fetal_health", "mortality"]],
+      "justificacion": "Las conductas pueden estar correlacionadas por contexto social y compartir vías fetales; se propone para evitar estudiar tabaquismo como si fuera una exposición aislada.",
+      "base_literatura": ["almond_chay_lee_2005", "ananth_platt_2004"]
+    },
+    {
+      "id": "twins_dag_24_pair_shared_environment",
+      "titulo": "Entorno materno compartido y diferencia intra-par",
+      "pregunta": "¿Qué parte de la diferencia de mortalidad entre gemelos puede atribuirse a exposición fetal individual frente al entorno compartido?",
+      "tratamiento": "is_heavier",
+      "resultado": "mortality",
+      "nodos": ["pair_id", "socioeconomic_context", "maternal_medical_risk", "placental_function", "birth_order", "is_heavier", "mortality"],
+      "aristas": [["socioeconomic_context", "pair_id"], ["maternal_medical_risk", "pair_id"], ["pair_id", "placental_function"], ["pair_id", "birth_order"], ["pair_id", "is_heavier"], ["pair_id", "mortality"], ["maternal_medical_risk", "is_heavier"], ["maternal_medical_risk", "mortality"], ["placental_function", "is_heavier"], ["placental_function", "mortality"], ["birth_order", "is_heavier"], ["birth_order", "mortality"], ["is_heavier", "mortality"]],
+      "justificacion": "Hace explícita la estructura jerárquica del dataset: el entorno materno es compartido, mientras que peso relativo y mortalidad son específicos del bebé.",
+      "base_literatura": ["almond_chay_lee_2005", "dowhy_twins"]
+    }
+  ]
+}

@@ -1,0 +1,699 @@
+{
+  "estimando": "ATE/CATE de ser el gemelo más pesado frente al ligero sobre mortalidad infantil",
+  "poblacion": "los 85614 individuos de observed_train.csv del escenario synthetic/twins (versión de entrenamiento, hash verificado)",
+  "supuestos": [
+    {
+      "nombre": "no confusión condicional en las 0 covariables pre-tratamiento",
+      "clase": "no_observable",
+      "tratamiento": "se declara; la identificación lo exige y ningún dato lo verifica"
+    },
+    {
+      "nombre": "soporte común (0 < e(X) < 1)",
+      "clase": "observable",
+      "tratamiento": "se mide: rango de e, ESS de Kish y fracción en zona de solapamiento"
+    },
+    {
+      "nombre": "consistencia / SUTVA",
+      "clase": "no_observable",
+      "tratamiento": "se declara; heredado del diseño del escenario"
+    },
+    {
+      "nombre": "covariables medidas antes del tratamiento",
+      "clase": "observable",
+      "tratamiento": "el benchmark lo declara; la trampa score_post muestra qué pasa si no"
+    }
+  ],
+  "umbrales": {
+    "smd_max": 0.5,
+    "smd_ponderado_max": 0.25,
+    "psi_alerta": 0.25,
+    "solape_min": 0.3,
+    "efecto_estabilidad": 0.2,
+    "cate_psi_alerta": 0.25
+  },
+  "semilla": 4242,
+  "dataset_sha256": "171efd91a1309b65efed8b574e849dd3e108b7889dda61a0657b065f20e8f08e",
+  "estimador": "CausalForestDML con cross-fitting GroupKFold por pair_id",
+  "uso_previsto": "Docencia, investigación y servicio controlado. No usar para decisiones clínicas individuales ni interpretar CATE como efecto realizado.",
+  "limitaciones": [
+    "El bosque no resuelve confusión no medida ni convierte Twins en un experimento.",
+    "La incertidumbre principal del ATE se obtiene por bootstrap agrupado sobre CATE predichos; no reentrena el bosque.",
+    "Rosenbaum y Manski son sensibilidades, no pruebas de identificación.",
+    "pair_id se usa para folds e inferencia, nunca como predictor.",
+    "CATE no significa efecto causal individual realizado ni recomendación personal.",
+    "El pickle solo se carga después de verificar su hash; nunca se aceptan rutas desde la API.",
+    "La inferencia agrupada se basa en bootstrap de CATE predichos y no reentrena el bosque."
+  ],
+  "soporte": {
+    "diagnosticos_bosque": {
+      "n": 85614,
+      "n_grupos": 42807,
+      "tratamiento_rate": 0.5,
+      "propension": {
+        "min": 0.08435694492725583,
+        "max": 0.9137085862074195,
+        "quantiles": [
+          0.20049102178733558,
+          0.3155806537291503,
+          0.4997502182376834,
+          0.6864418014008804,
+          0.8019114614087753
+        ],
+        "fraccion_solapamiento_005_095": 1.0,
+        "advertencia": "Los rangos marginales no prueban soporte multivariable."
+      },
+      "cate": {
+        "media": -0.007776986801949033,
+        "sd": 0.016752157438262888,
+        "quantiles": [
+          -0.07808447264182089,
+          -0.0372075815182452,
+          -0.010962546624186836,
+          -0.0042293399137006095,
+          -0.00026816519672410717,
+          0.007376888603059524,
+          0.027346784636750665
+        ],
+        "min": -0.15312931022862233,
+        "max": 0.11054965321632731,
+        "ic95": {
+          "media_low": -0.03799015676846402,
+          "media_high": 0.02243618316456594,
+          "fraccion_ic_contiene_cero": 0.9827715093325858
+        }
+      },
+      "feature_importance_top10": {
+        "gestat10": 0.562539732748743,
+        "bord": 0.09777267390537023,
+        "mplbir": 0.03785627094709023,
+        "nprevistq": 0.027143333001703275,
+        "dfageq": 0.02562611398325369,
+        "birmon": 0.022806774646837256,
+        "mpre5": 0.02009992832380505,
+        "brstate": 0.018587099542856683,
+        "mager8": 0.015405085737292533,
+        "crace": 0.015153804958390629
+      }
+    },
+    "rangos_covariables": {
+      "pldel": [
+        1.0,
+        5.0
+      ],
+      "birattnd": [
+        1.0,
+        5.0
+      ],
+      "brstate": [
+        1.0,
+        59.0
+      ],
+      "stoccfipb": [
+        1.0,
+        56.0
+      ],
+      "mager8": [
+        1.0,
+        8.0
+      ],
+      "ormoth": [
+        0.0,
+        5.0
+      ],
+      "mrace": [
+        1.0,
+        9.0
+      ],
+      "meduc6": [
+        1.0,
+        5.0
+      ],
+      "dmar": [
+        0.0,
+        1.0
+      ],
+      "mplbir": [
+        1.0,
+        59.0
+      ],
+      "mpre5": [
+        1.0,
+        4.0
+      ],
+      "adequacy": [
+        1.0,
+        3.0
+      ],
+      "orfath": [
+        0.0,
+        5.0
+      ],
+      "frace": [
+        1.0,
+        9.0
+      ],
+      "birmon": [
+        1.0,
+        12.0
+      ],
+      "gestat10": [
+        1.0,
+        10.0
+      ],
+      "csex": [
+        0.0,
+        1.0
+      ],
+      "anemia": [
+        0.0,
+        1.0
+      ],
+      "cardiac": [
+        0.0,
+        1.0
+      ],
+      "lung": [
+        0.0,
+        1.0
+      ],
+      "diabetes": [
+        0.0,
+        1.0
+      ],
+      "herpes": [
+        0.0,
+        1.0
+      ],
+      "hydra": [
+        0.0,
+        1.0
+      ],
+      "hemo": [
+        0.0,
+        1.0
+      ],
+      "chyper": [
+        0.0,
+        1.0
+      ],
+      "phyper": [
+        0.0,
+        1.0
+      ],
+      "eclamp": [
+        0.0,
+        1.0
+      ],
+      "incervix": [
+        0.0,
+        1.0
+      ],
+      "pre4000": [
+        0.0,
+        1.0
+      ],
+      "preterm": [
+        0.0,
+        1.0
+      ],
+      "renal": [
+        0.0,
+        1.0
+      ],
+      "rh": [
+        0.0,
+        1.0
+      ],
+      "uterine": [
+        0.0,
+        1.0
+      ],
+      "othermr": [
+        0.0,
+        1.0
+      ],
+      "tobacco": [
+        0.0,
+        1.0
+      ],
+      "alcohol": [
+        0.0,
+        1.0
+      ],
+      "cigar6": [
+        0.0,
+        5.0
+      ],
+      "drink5": [
+        0.0,
+        4.0
+      ],
+      "crace": [
+        1.0,
+        9.0
+      ],
+      "data_year": [
+        89.0,
+        91.0
+      ],
+      "nprevistq": [
+        0.0,
+        4.0
+      ],
+      "dfageq": [
+        0.0,
+        7.0
+      ],
+      "feduc6": [
+        1.0,
+        5.0
+      ],
+      "dlivord_min": [
+        1.0,
+        15.0
+      ],
+      "dtotord_min": [
+        1.0,
+        21.0
+      ],
+      "bord": [
+        1.0,
+        2.0
+      ],
+      "brstate_reg": [
+        0.0,
+        8.0
+      ],
+      "stoccfipb_reg": [
+        0.0,
+        8.0
+      ],
+      "mplbir_reg": [
+        0.0,
+        8.0
+      ]
+    },
+    "regla_abstencion": "fuera de los rangos y sin soporte suficiente, el servicio se abstiene y no devuelve CATE"
+  },
+  "puerta": {
+    "estado_registro": "pasa",
+    "umbrales": {
+      "smd_max": 0.5,
+      "smd_ponderado_max": 0.25,
+      "psi_alerta": 0.25,
+      "solape_min": 0.3,
+      "efecto_estabilidad": 0.2,
+      "cate_psi_alerta": 0.25
+    },
+    "acciones": {
+      "continuar": "todo dentro de umbral",
+      "alertar": "revisar balance o estabilidad del efecto antes de reentrenar",
+      "revisar_identificacion": "placebo o control negativo falla: revisar identificación",
+      "reentrenar": "deriva de covariables: reentrenar con datos recientes",
+      "abstenerse": "soporte insuficiente: no devolver número"
+    },
+    "nota": "el monitor puede actualizar el estado; el servicio lee artifacts/monitor_estado.json y cae al manifiesto si no existe"
+  },
+  "sensibilidad": {
+    "manski": {
+      "metodo": "Manski sin ignorabilidad condicional",
+      "aplicable": true,
+      "n": 85614,
+      "p_tratados": 0.5,
+      "media_y_d1": 0.03254140677926507,
+      "media_y_d0": 0.040180344336206694,
+      "soporte_y": [
+        0.0,
+        1.0
+      ],
+      "fuente_soporte": "soporte poblacional declarado",
+      "soporte_observado": false,
+      "ate": [
+        -0.5038194687784708,
+        0.4961805312215292
+      ],
+      "ancho": 1.0,
+      "incluye_cero": true,
+      "identificacion_puntual": false,
+      "limites": "No demuestra identificación ni sustituye un DAG o un diseño válido."
+    },
+    "rosenbaum": {
+      "metodo": "Rosenbaum pareado para sesgo oculto en la asignación",
+      "aplicable": true,
+      "gamma_grid": [
+        1.0,
+        1.25,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "n_grupos": 42807,
+      "n_diferencias_no_nulas": 1245,
+      "positivas": 459,
+      "proporcion_positiva": 0.3686746987951807,
+      "resultados": [
+        {
+          "gamma": 1.0,
+          "p_value_lower_bias": 1.504596065254969e-20,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        },
+        {
+          "gamma": 1.25,
+          "p_value_lower_bias": 6.976253151222836e-08,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        },
+        {
+          "gamma": 1.5,
+          "p_value_lower_bias": 0.025378015450511195,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        },
+        {
+          "gamma": 2.0,
+          "p_value_lower_bias": 1.0,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        },
+        {
+          "gamma": 3.0,
+          "p_value_lower_bias": 1.0,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        },
+        {
+          "gamma": 4.0,
+          "p_value_lower_bias": 1.0,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        },
+        {
+          "gamma": 5.0,
+          "p_value_lower_bias": 1.0,
+          "p_value_upper_bias": 1.0,
+          "oculta_significancia_05": true
+        }
+      ],
+      "gamma_tipping_point_05": 1.0,
+      "advertencia": "is_heavier se define por peso observado y no es un tratamiento aleatorio; Rosenbaum aquí es una sensibilidad pareada, no una validación del diseño."
+    },
+    "bootstrap_agrupado": {
+      "metodo": "bootstrap no paramétrico agrupado por pair_id",
+      "n_rep": 300,
+      "n_grupos": 42807,
+      "ate": -0.0077769868019490354,
+      "se": 6.49518281119832e-05,
+      "ic95": [
+        -0.007905463586492089,
+        -0.0076258978653646675
+      ],
+      "advertencia": "Este bootstrap remuestrea grupos sobre CATE ya predichos; no reentrena el bosque."
+    },
+    "diagnosticos_bosque": {
+      "n": 85614,
+      "n_grupos": 42807,
+      "tratamiento_rate": 0.5,
+      "propension": {
+        "min": 0.08435694492725583,
+        "max": 0.9137085862074195,
+        "quantiles": [
+          0.20049102178733558,
+          0.3155806537291503,
+          0.4997502182376834,
+          0.6864418014008804,
+          0.8019114614087753
+        ],
+        "fraccion_solapamiento_005_095": 1.0,
+        "advertencia": "Los rangos marginales no prueban soporte multivariable."
+      },
+      "cate": {
+        "media": -0.007776986801949033,
+        "sd": 0.016752157438262888,
+        "quantiles": [
+          -0.07808447264182089,
+          -0.0372075815182452,
+          -0.010962546624186836,
+          -0.0042293399137006095,
+          -0.00026816519672410717,
+          0.007376888603059524,
+          0.027346784636750665
+        ],
+        "min": -0.15312931022862233,
+        "max": 0.11054965321632731
+      },
+      "feature_importance_top10": {
+        "gestat10": 0.562539732748743,
+        "bord": 0.09777267390537023,
+        "mplbir": 0.03785627094709023,
+        "nprevistq": 0.027143333001703275,
+        "dfageq": 0.02562611398325369,
+        "birmon": 0.022806774646837256,
+        "mpre5": 0.02009992832380505,
+        "brstate": 0.018587099542856683,
+        "mager8": 0.015405085737292533,
+        "crace": 0.015153804958390629
+      }
+    },
+    "e_value": {
+      "aplicable": false,
+      "motivo": "El resultado de Twins es binario; no se usa el E-value continuo del prototipo anterior."
+    },
+    "valor_robustez_ols": {
+      "aplicable": false,
+      "motivo": "El estimador principal ya no es OLS."
+    },
+    "ate": -0.007776986801949033,
+    "advertencia": "Ninguna sensibilidad convierte observaciones Twins en un efecto causal identificado.",
+    "placebo_pareado": {
+      "metodo": "placebo por intercambio dentro de pair_id",
+      "aplicable": true,
+      "n_rep": 300,
+      "ate_observado": -0.007776986801949033,
+      "placebo_media": 4.516395293604631e-06,
+      "placebo_ic95": [
+        -0.0015184432452636251,
+        0.0018454925596280982
+      ],
+      "p_valor_aprox": 0.0033222591362126247,
+      "placebo_ok": true,
+      "advertencia": "Evalúa calibración bajo intercambio pareado; no prueba ignorabilidad."
+    }
+  },
+  "placebo": {
+    "metodo": "placebo por intercambio dentro de pair_id",
+    "aplicable": true,
+    "n_rep": 300,
+    "ate_observado": -0.007776986801949033,
+    "placebo_media": 4.516395293604631e-06,
+    "placebo_ic95": [
+      -0.0015184432452636251,
+      0.0018454925596280982
+    ],
+    "p_valor_aprox": 0.0033222591362126247,
+    "placebo_ok": true,
+    "advertencia": "Evalúa calibración bajo intercambio pareado; no prueba ignorabilidad."
+  },
+  "identificacion": {
+    "schema_version": "1.0-twins-exploratory",
+    "scenario_id": "synthetic_twins",
+    "identification_status": "not_evaluated",
+    "treatment": "treatment / is_heavier",
+    "outcome": "outcome / mortality",
+    "latent_variables": [
+      "zygosity_genetics",
+      "fetal_health_or_congenital_anomaly",
+      "placental_function_or_sharing",
+      "fetal_distress",
+      "selection_alive_linked"
+    ],
+    "valid_adjustment_sets": [],
+    "assumptions": [
+      "No se declara ignorabilidad por el solo hecho de haber generado el formato.",
+      "El par debe respetarse en particiones, errores estándar y cualquier validación.",
+      "Peso al nacer e is_heavier son exposiciones observacionales; el estimando clínico requiere aprobación separada."
+    ],
+    "notes": [
+      "Consultar identificabilidad_twins/dags_twins.json antes de seleccionar un DAG o conjunto de ajuste.",
+      "Este archivo no contiene verdad contrafactual ni se utiliza para estimar o calibrar."
+    ]
+  },
+  "validacion_particiones": {
+    "validation": {
+      "n": 28538,
+      "n_grupos": 14269,
+      "ate_cate_medio": -0.007734917012297205,
+      "ic_bootstrap_agrupado": [
+        -0.007942901390931272,
+        -0.007524261551231782
+      ],
+      "cate_p05": -0.03523813120539711,
+      "cate_p50": -0.0043542643914732315,
+      "cate_p95": 0.0071923665709140334
+    },
+    "test": {
+      "n": 28538,
+      "n_grupos": 14269,
+      "ate_cate_medio": -0.007721456421276243,
+      "ic_bootstrap_agrupado": [
+        -0.007910019531514538,
+        -0.007506434243115756
+      ],
+      "cate_p05": -0.03553310706362834,
+      "cate_p50": -0.004291644998606625,
+      "cate_p95": 0.006809289693623078
+    }
+  },
+  "heterogeneidad": {
+    "corte": "gestat10",
+    "umbral": 6.0,
+    "regla": "mediana de train predeclarada para describir CATE; no es una selección por efecto.",
+    "nota": "Estratos descriptivos de CATE; no sustituyen un CATE individual ni prueban modificación causal.",
+    "modelo": {
+      "tipo": "econml.dml.CausalForestDML",
+      "feature_order": [
+        "pldel",
+        "birattnd",
+        "brstate",
+        "stoccfipb",
+        "mager8",
+        "ormoth",
+        "mrace",
+        "meduc6",
+        "dmar",
+        "mplbir",
+        "mpre5",
+        "adequacy",
+        "orfath",
+        "frace",
+        "birmon",
+        "gestat10",
+        "csex",
+        "anemia",
+        "cardiac",
+        "lung",
+        "diabetes",
+        "herpes",
+        "hydra",
+        "hemo",
+        "chyper",
+        "phyper",
+        "eclamp",
+        "incervix",
+        "pre4000",
+        "preterm",
+        "renal",
+        "rh",
+        "uterine",
+        "othermr",
+        "tobacco",
+        "alcohol",
+        "cigar6",
+        "drink5",
+        "crace",
+        "data_year",
+        "nprevistq",
+        "dfageq",
+        "feduc6",
+        "dlivord_min",
+        "dtotord_min",
+        "bord",
+        "brstate_reg",
+        "stoccfipb_reg",
+        "mplbir_reg"
+      ],
+      "group_column": "pair_id",
+      "crossfitting": "GroupKFold",
+      "n_splits": 5,
+      "n_estimators": 200,
+      "random_state": 4242,
+      "n_samples": 85614,
+      "n_groups": 42807,
+      "econml_version": "0.16.0",
+      "outcome_binary": true,
+      "modelo_sha256": "e375319b72c321d5fea6dc9601a1639c62664fb553093f5c57e2e249ab9c3229",
+      "folds_grouped": true
+    },
+    "cate": {
+      "media": -0.007776986801949033,
+      "sd": 0.016752157438262888,
+      "p01": -0.07808447264182089,
+      "p05": -0.0372075815182452,
+      "mediana": -0.0042293399137006095,
+      "p95": 0.007376888603059524,
+      "p99": 0.027346784636750665,
+      "min": -0.15312931022862233,
+      "max": 0.11054965321632731,
+      "advertencia": "CATE condicional estimado; no es el efecto contrafactual realizado de un individuo."
+    },
+    "que_cubre": "CATE condicional estimado por bosque; no efecto individual realizado"
+  },
+  "modelo_causal": {
+    "tipo": "econml.dml.CausalForestDML",
+    "feature_order": [
+      "pldel",
+      "birattnd",
+      "brstate",
+      "stoccfipb",
+      "mager8",
+      "ormoth",
+      "mrace",
+      "meduc6",
+      "dmar",
+      "mplbir",
+      "mpre5",
+      "adequacy",
+      "orfath",
+      "frace",
+      "birmon",
+      "gestat10",
+      "csex",
+      "anemia",
+      "cardiac",
+      "lung",
+      "diabetes",
+      "herpes",
+      "hydra",
+      "hemo",
+      "chyper",
+      "phyper",
+      "eclamp",
+      "incervix",
+      "pre4000",
+      "preterm",
+      "renal",
+      "rh",
+      "uterine",
+      "othermr",
+      "tobacco",
+      "alcohol",
+      "cigar6",
+      "drink5",
+      "crace",
+      "data_year",
+      "nprevistq",
+      "dfageq",
+      "feduc6",
+      "dlivord_min",
+      "dtotord_min",
+      "bord",
+      "brstate_reg",
+      "stoccfipb_reg",
+      "mplbir_reg"
+    ],
+    "group_column": "pair_id",
+    "crossfitting": "GroupKFold",
+    "n_splits": 5,
+    "n_estimators": 200,
+    "random_state": 4242,
+    "n_samples": 85614,
+    "n_groups": 42807,
+    "econml_version": "0.16.0",
+    "outcome_binary": true,
+    "modelo_sha256": "e375319b72c321d5fea6dc9601a1639c62664fb553093f5c57e2e249ab9c3229",
+    "folds_grouped": true
+  },
+  "version_esquema": "2.0"
+}

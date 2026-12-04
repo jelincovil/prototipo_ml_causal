@@ -42,17 +42,17 @@ dag:                ## genera el DAG de una pÃ¡gina, el detalle y el grafo de mÃ
 
 evidencia:          ## comando, salida y hash por cifra del cierre
 	mkdir -p evidencia
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) datos.py > evidencia/01_datos.txt 2>&1
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) estimacion.py > evidencia/02_estimacion.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) datos.py > evidencia/01_datos.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) estimacion.py > evidencia/02_estimacion.txt 2>&1
 	cp artifacts/sensibilidad.json evidencia/03_sensibilidad.txt
 	cp artifacts/placebo.json evidencia/04_placebo.txt
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) cobertura.py > evidencia/10_cobertura.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) cobertura.py > evidencia/10_cobertura.txt 2>&1
 	cp artifacts/cobertura.json evidencia/10_cobertura.json
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) registro.py > evidencia/06_registro.txt 2>&1
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) monitor.py > evidencia/05_puerta.txt 2>&1
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) humo.py > evidencia/07_servicio.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) registro.py > evidencia/06_registro.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) monitor.py > evidencia/05_puerta.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) humo.py > evidencia/07_servicio.txt 2>&1
 	shasum -a 256 $(FIG)/*.svg > evidencia/08_dag.txt
-	SIC_ESCENARIO=synthetic/ihdp $(PYTHON) pruebas_estimacion.py > evidencia/09_pruebas.txt 2>&1
+	SIC_ESCENARIO=synthetic/twins $(PYTHON) pruebas_estimacion.py > evidencia/09_pruebas.txt 2>&1
 	shasum -a 256 evidencia/*.txt evidencia/*.json evidencia/README.md > evidencia/SHA256SUMS
 
 cierre:             ## compila el documento Typst

@@ -1,59 +1,168 @@
 {
-  "e_value": {
-    "metodo": "E-value para efecto continuo estandarizado (aprox. RR de Chinn/VanderWeele)",
-    "ate": 5.156995119845635,
-    "sd_y": 15.044418993534649,
-    "efecto_estandarizado": 0.3427845981996286,
-    "e_value_punto": 2.07321918229489,
-    "e_value_ic": 1.8517641804511555,
-    "limite_ic_usado": 3.9300630180948044,
-    "supuestos": "Resultado continuo; RR aproximada vía d estandarizado. No es una razón de riesgos literal.",
-    "lectura": "Un confusor no medido tendría que asociarse con D y Y, condicionando en X, con una razón de riesgos aproximada de al menos 2.07 para explicar el efecto puntual; el límite del IC más cercano a cero exige al menos 1.85.",
-    "que_responde": "Fuerza mínima de asociación que un confusor no observado tendría que tener con tratamiento y resultado, bajo los supuestos y aproximaciones de la medida, para explicar el estimando o el límite del intervalo.",
-    "limites": "Para resultado continuo usa RR ≈ exp(0.91·d): no es una RR literal ni una cota exacta. No demuestra ausencia de confusión ni cubre mala especificación, selección, error de medición, falta de positividad o dependencia entre unidades. Se complementa con el valor de robustez del OLS."
-  },
-  "valor_robustez_ols": {
-    "metodo": "Valor de robustez de Cinelli & Hazlett (2020)",
-    "t": 9.706141449461933,
-    "df": 421,
-    "q": 1.0,
-    "rv": 0.37421297744876625,
-    "rv_pct": 37.421297744876625,
-    "lectura": "Un confusor no medido tendría que explicar al menos 37.4 % del R² parcial de D y de Y, después de condicionar en X, para llevar el coeficiente OLS a cero.",
-    "limites": "Exacto bajo el modelo lineal de sesgo por omisión para el OLS; no es una propiedad exacta del AIPW."
-  },
-  "lectura": "E-value puntual 2.07 (IC 1.85); valor de robustez OLS 37.4 %.",
-  "limites": "Las dos medidas son cotas de sensibilidad, no pruebas de ignorabilidad. El E-value es aproximado para resultado continuo; el valor de robustez es exacto solo para el OLS.",
-  "cotas_manski": {
-    "metodo": "cotas de Manski sin ignorabilidad condicional",
+  "manski": {
+    "metodo": "Manski sin ignorabilidad condicional",
     "aplicable": true,
-    "n": 448,
-    "p_tratados": 0.4263392857142857,
-    "media_y_d1": 56.95834547192459,
-    "media_y_d0": 46.63163455624416,
+    "n": 85614,
+    "p_tratados": 0.5,
+    "media_y_d1": 0.03254140677926507,
+    "media_y_d0": 0.040180344336206694,
     "soporte_y": [
-      10.407453515705225,
-      96.54062761033518
+      0.0,
+      1.0
     ],
-    "fuente_soporte": "mínimo y máximo observados en observed_train.csv",
-    "soporte_observado": true,
-    "e_y1": [
-      30.253927541682675,
-      79.66514571650387
-    ],
-    "e_y0": [
-      31.18784308583582,
-      67.90979900564457
-    ],
+    "fuente_soporte": "soporte poblacional declarado",
+    "soporte_observado": false,
     "ate": [
-      -37.6558714639619,
-      48.47730263066805
+      -0.5038194687784708,
+      0.4961805312215292
     ],
-    "ancho": 86.13317409462995,
+    "ancho": 1.0,
     "incluye_cero": true,
     "identificacion_puntual": false,
-    "supuestos": "Consistencia/SUTVA, tratamiento binario y resultado acotado en el soporte indicado. No se supone ignorabilidad condicional.",
-    "lectura": "Sin ignorabilidad condicional, el ATE queda entre -37.66 y 48.48; el intervalo tiene ancho 86.13 y no identifica un valor puntual.",
-    "limites": "El rango observado no garantiza el soporte poblacional: sin un soporte externo declarado, estas cotas son una ilustración de sensibilidad y pueden ser más estrechas que las cotas poblacionales."
+    "limites": "No demuestra identificación ni sustituye un DAG o un diseño válido."
+  },
+  "rosenbaum": {
+    "metodo": "Rosenbaum pareado para sesgo oculto en la asignación",
+    "aplicable": true,
+    "gamma_grid": [
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "n_grupos": 42807,
+    "n_diferencias_no_nulas": 1245,
+    "positivas": 459,
+    "proporcion_positiva": 0.3686746987951807,
+    "resultados": [
+      {
+        "gamma": 1.0,
+        "p_value_lower_bias": 1.504596065254969e-20,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      },
+      {
+        "gamma": 1.25,
+        "p_value_lower_bias": 6.976253151222836e-08,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      },
+      {
+        "gamma": 1.5,
+        "p_value_lower_bias": 0.025378015450511195,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      },
+      {
+        "gamma": 2.0,
+        "p_value_lower_bias": 1.0,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      },
+      {
+        "gamma": 3.0,
+        "p_value_lower_bias": 1.0,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      },
+      {
+        "gamma": 4.0,
+        "p_value_lower_bias": 1.0,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      },
+      {
+        "gamma": 5.0,
+        "p_value_lower_bias": 1.0,
+        "p_value_upper_bias": 1.0,
+        "oculta_significancia_05": true
+      }
+    ],
+    "gamma_tipping_point_05": 1.0,
+    "advertencia": "is_heavier se define por peso observado y no es un tratamiento aleatorio; Rosenbaum aquí es una sensibilidad pareada, no una validación del diseño."
+  },
+  "bootstrap_agrupado": {
+    "metodo": "bootstrap no paramétrico agrupado por pair_id",
+    "n_rep": 300,
+    "n_grupos": 42807,
+    "ate": -0.0077769868019490354,
+    "se": 6.49518281119832e-05,
+    "ic95": [
+      -0.007905463586492089,
+      -0.0076258978653646675
+    ],
+    "advertencia": "Este bootstrap remuestrea grupos sobre CATE ya predichos; no reentrena el bosque."
+  },
+  "diagnosticos_bosque": {
+    "n": 85614,
+    "n_grupos": 42807,
+    "tratamiento_rate": 0.5,
+    "propension": {
+      "min": 0.08435694492725583,
+      "max": 0.9137085862074195,
+      "quantiles": [
+        0.20049102178733558,
+        0.3155806537291503,
+        0.4997502182376834,
+        0.6864418014008804,
+        0.8019114614087753
+      ],
+      "fraccion_solapamiento_005_095": 1.0,
+      "advertencia": "Los rangos marginales no prueban soporte multivariable."
+    },
+    "cate": {
+      "media": -0.007776986801949033,
+      "sd": 0.016752157438262888,
+      "quantiles": [
+        -0.07808447264182089,
+        -0.0372075815182452,
+        -0.010962546624186836,
+        -0.0042293399137006095,
+        -0.00026816519672410717,
+        0.007376888603059524,
+        0.027346784636750665
+      ],
+      "min": -0.15312931022862233,
+      "max": 0.11054965321632731
+    },
+    "feature_importance_top10": {
+      "gestat10": 0.562539732748743,
+      "bord": 0.09777267390537023,
+      "mplbir": 0.03785627094709023,
+      "nprevistq": 0.027143333001703275,
+      "dfageq": 0.02562611398325369,
+      "birmon": 0.022806774646837256,
+      "mpre5": 0.02009992832380505,
+      "brstate": 0.018587099542856683,
+      "mager8": 0.015405085737292533,
+      "crace": 0.015153804958390629
+    }
+  },
+  "e_value": {
+    "aplicable": false,
+    "motivo": "El resultado de Twins es binario; no se usa el E-value continuo del prototipo anterior."
+  },
+  "valor_robustez_ols": {
+    "aplicable": false,
+    "motivo": "El estimador principal ya no es OLS."
+  },
+  "ate": -0.007776986801949033,
+  "advertencia": "Ninguna sensibilidad convierte observaciones Twins en un efecto causal identificado.",
+  "placebo_pareado": {
+    "metodo": "placebo por intercambio dentro de pair_id",
+    "aplicable": true,
+    "n_rep": 300,
+    "ate_observado": -0.007776986801949033,
+    "placebo_media": 4.516395293604631e-06,
+    "placebo_ic95": [
+      -0.0015184432452636251,
+      0.0018454925596280982
+    ],
+    "p_valor_aprox": 0.0033222591362126247,
+    "placebo_ok": true,
+    "advertencia": "Evalúa calibración bajo intercambio pareado; no prueba ignorabilidad."
   }
 }

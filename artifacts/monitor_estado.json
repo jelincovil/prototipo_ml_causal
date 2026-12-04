@@ -1,117 +1,93 @@
 {
-  "version": "v0008",
-  "timestamp": "2026-11-12T01:04:37.690409+00:00",
+  "version": "v0010",
+  "timestamp": "2026-12-04T02:12:54.083195+00:00",
   "ventana_produccion": "sana",
   "estado": "pasa",
   "accion": "continuar",
   "estado_puerta": "pasa",
-  "peor_accion": "abstenerse",
-  "peor_estado_puerta": "falla",
+  "peor_accion": "reentrenar",
+  "peor_estado_puerta": "reentrenar",
+  "modelo_sha256": "e375319b72c321d5fea6dc9601a1639c62664fb553093f5c57e2e249ab9c3229",
   "ventanas": {
     "sana": {
       "estado": "pasa",
       "accion": "continuar",
       "estado_puerta": "pasa",
+      "n": 20000,
+      "n_grupos": 10000,
       "motivo": [
         "todo dentro de umbral"
       ],
-      "n": 300,
-      "psi_max": 0.024,
-      "smd_max": 0.33,
-      "smd_ponderado_max": 0.07,
-      "ess_sobre_n": 0.8,
       "solapamiento": 1.0,
-      "ate_ventana": 5.64,
-      "ate_champion": 5.16,
-      "estabilidad_diff": 0.49,
-      "estabilidad_umbral": 1.25,
-      "estabilidad_ok": true,
-      "placebo_ok": true,
-      "control_negativo_ok": true
+      "psi_max": 0.001,
+      "cate_psi": 0.001,
+      "ate_ventana": -0.0076,
+      "ate_champion": -0.007776986801949033,
+      "estabilidad_diff": 0.0001991413014074319
     },
     "deriva": {
       "estado": "alerta",
       "accion": "reentrenar",
       "estado_puerta": "reentrenar",
+      "n": 85614,
+      "n_grupos": 42807,
       "motivo": [
-        "deriva: PSI de bw = 0.88 (umbral 0.25)"
+        "deriva de covariables: PSI máximo 1.396"
       ],
-      "n": 448,
-      "psi_max": 0.883,
-      "smd_max": 0.43,
-      "smd_ponderado_max": 0.03,
-      "ess_sobre_n": 0.87,
       "solapamiento": 1.0,
-      "ate_ventana": 5.16,
-      "ate_champion": 5.16,
-      "estabilidad_diff": 0.0,
-      "estabilidad_umbral": 1.25,
-      "estabilidad_ok": true,
-      "placebo_ok": true,
-      "control_negativo_ok": true
+      "psi_max": 1.396,
+      "cate_psi": 0.038,
+      "ate_ventana": -0.0055,
+      "ate_champion": -0.007776986801949033,
+      "estabilidad_diff": 0.0022752061167517178
     },
     "positividad": {
-      "estado": "falla",
-      "accion": "abstenerse",
-      "estado_puerta": "falla",
+      "estado": "alerta",
+      "accion": "reentrenar",
+      "estado_puerta": "reentrenar",
+      "n": 18936,
+      "n_grupos": 9468,
       "motivo": [
-        "solapamiento roto: 0% de unidades con e en [0.05, 0.95] (mínimo 30%)"
+        "deriva de covariables: PSI máximo 7.372"
       ],
-      "n": 140,
-      "psi_max": 3.069,
-      "smd_max": 5.16,
-      "smd_ponderado_max": 5.16,
-      "ess_sobre_n": 1.0,
-      "solapamiento": 0.0,
-      "ate_ventana": 7.2,
-      "ate_champion": 5.16,
-      "estabilidad_diff": 2.04,
-      "estabilidad_umbral": 1.25,
-      "estabilidad_ok": false,
-      "placebo_ok": true,
-      "control_negativo_ok": true
+      "solapamiento": 1.0,
+      "psi_max": 7.372,
+      "cate_psi": 0.341,
+      "ate_ventana": -0.016,
+      "ate_champion": -0.007776986801949033,
+      "estabilidad_diff": 0.008179701480368397
     },
     "balance": {
       "estado": "alerta",
-      "accion": "alertar",
-      "estado_puerta": "alerta",
+      "accion": "reentrenar",
+      "estado_puerta": "reentrenar",
+      "n": 85614,
+      "n_grupos": 42807,
       "motivo": [
-        "estabilidad: |ATE ventana - ATE champion| = 1.52 (umbral 1.25)"
+        "deriva de covariables: PSI máximo 0.326"
       ],
-      "n": 448,
-      "psi_max": 0.029,
-      "smd_max": 0.49,
-      "smd_ponderado_max": 0.05,
-      "ess_sobre_n": 0.82,
-      "solapamiento": 1.0,
-      "ate_ventana": 3.63,
-      "ate_champion": 5.16,
-      "estabilidad_diff": 1.52,
-      "estabilidad_umbral": 1.25,
-      "estabilidad_ok": false,
-      "placebo_ok": true,
-      "control_negativo_ok": true
+      "solapamiento": 0.944,
+      "psi_max": 0.326,
+      "cate_psi": 0.0,
+      "ate_ventana": -0.0078,
+      "ate_champion": -0.007776986801949033,
+      "estabilidad_diff": 8.407405345436242e-08
     },
     "confusor_oculto": {
-      "estado": "alerta",
-      "accion": "alertar",
-      "estado_puerta": "alerta",
+      "estado": "pasa",
+      "accion": "continuar",
+      "estado_puerta": "pasa",
+      "n": 85614,
+      "n_grupos": 42807,
       "motivo": [
-        "estabilidad: |ATE ventana - ATE champion| = 4.16 (umbral 1.25)"
+        "todo dentro de umbral"
       ],
-      "n": 448,
-      "psi_max": 0.0,
-      "smd_max": 0.24,
-      "smd_ponderado_max": 0.03,
-      "ess_sobre_n": 0.92,
       "solapamiento": 1.0,
-      "ate_ventana": 1.0,
-      "ate_champion": 5.16,
-      "estabilidad_diff": 4.16,
-      "estabilidad_umbral": 1.25,
-      "estabilidad_ok": false,
-      "placebo_ok": true,
-      "control_negativo_ok": true
+      "psi_max": 0.0,
+      "cate_psi": 0.0,
+      "ate_ventana": -0.0078,
+      "ate_champion": -0.007776986801949033,
+      "estabilidad_diff": 2.6020852139652106e-18
     }
   },
   "sensibilidad_umbrales": {
@@ -153,7 +129,7 @@
           "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "deriva: PSI de bw = 0.88 (umbral 0.2)"
+            "deriva de covariables: PSI máximo 1.396"
           ]
         },
         "1.0": {
@@ -161,7 +137,7 @@
           "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "deriva: PSI de bw = 0.88 (umbral 0.25)"
+            "deriva de covariables: PSI máximo 1.396"
           ]
         },
         "1.2": {
@@ -169,90 +145,90 @@
           "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "deriva: PSI de bw = 0.88 (umbral 0.3)"
+            "deriva de covariables: PSI máximo 1.396"
           ]
         }
       },
       "positividad": {
         "0.8": {
-          "accion": "abstenerse",
-          "estado_puerta": "falla",
+          "accion": "reentrenar",
+          "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "solapamiento roto: 0% de unidades con e en [0.05, 0.95] (mínimo 24%)"
+            "deriva de covariables: PSI máximo 7.372"
           ]
         },
         "1.0": {
-          "accion": "abstenerse",
-          "estado_puerta": "falla",
+          "accion": "reentrenar",
+          "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "solapamiento roto: 0% de unidades con e en [0.05, 0.95] (mínimo 30%)"
+            "deriva de covariables: PSI máximo 7.372"
           ]
         },
         "1.2": {
-          "accion": "abstenerse",
-          "estado_puerta": "falla",
+          "accion": "reentrenar",
+          "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "solapamiento roto: 0% de unidades con e en [0.05, 0.95] (mínimo 36%)"
+            "deriva de covariables: PSI máximo 7.372"
           ]
         }
       },
       "balance": {
         "0.8": {
-          "accion": "alertar",
-          "estado_puerta": "alerta",
+          "accion": "reentrenar",
+          "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "estabilidad: |ATE ventana - ATE champion| = 1.52 (umbral 1.25)"
+            "deriva de covariables: PSI máximo 0.326"
           ]
         },
         "1.0": {
-          "accion": "alertar",
-          "estado_puerta": "alerta",
+          "accion": "reentrenar",
+          "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "estabilidad: |ATE ventana - ATE champion| = 1.52 (umbral 1.25)"
+            "deriva de covariables: PSI máximo 0.326"
           ]
         },
         "1.2": {
-          "accion": "alertar",
-          "estado_puerta": "alerta",
+          "accion": "reentrenar",
+          "estado_puerta": "reentrenar",
           "cambia_respecto_base": false,
           "motivo": [
-            "estabilidad: |ATE ventana - ATE champion| = 1.52 (umbral 1.25)"
+            "deriva de covariables: PSI máximo 0.326"
           ]
         }
       },
       "confusor_oculto": {
         "0.8": {
-          "accion": "alertar",
-          "estado_puerta": "alerta",
+          "accion": "continuar",
+          "estado_puerta": "pasa",
           "cambia_respecto_base": false,
           "motivo": [
-            "estabilidad: |ATE ventana - ATE champion| = 4.16 (umbral 1.25)"
+            "todo dentro de umbral"
           ]
         },
         "1.0": {
-          "accion": "alertar",
-          "estado_puerta": "alerta",
+          "accion": "continuar",
+          "estado_puerta": "pasa",
           "cambia_respecto_base": false,
           "motivo": [
-            "estabilidad: |ATE ventana - ATE champion| = 4.16 (umbral 1.25)"
+            "todo dentro de umbral"
           ]
         },
         "1.2": {
-          "accion": "alertar",
-          "estado_puerta": "alerta",
+          "accion": "continuar",
+          "estado_puerta": "pasa",
           "cambia_respecto_base": false,
           "motivo": [
-            "estabilidad: |ATE ventana - ATE champion| = 4.16 (umbral 1.25)"
+            "todo dentro de umbral"
           ]
         }
       }
     },
     "n_cambios": 0,
-    "interpretacion": "Los factores 0.8 y 1.2 muestran sensibilidad local a umbrales que son convenciones iniciales; no constituyen calibración universal ni una garantía de detección."
+    "interpretacion": "Sensibilidad local a convenciones del monitor; no es calibración universal."
   }
 }

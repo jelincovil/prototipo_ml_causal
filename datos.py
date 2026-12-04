@@ -21,8 +21,24 @@ COVARIABLES = {
                        "sex", "twin", "b.marr", "mom.lths", "mom.hs", "mom.scoll",
                        "cig", "first", "booze", "drugs", "work.dur", "prenatal",
                        "ark", "ein", "har", "mia", "pen", "tex", "was"),
+    "synthetic/twins": (
+        "pldel", "birattnd", "brstate", "stoccfipb", "mager8", "ormoth",
+        "mrace", "meduc6", "dmar", "mplbir", "mpre5", "adequacy", "orfath",
+        "frace", "birmon", "gestat10", "csex", "anemia", "cardiac", "lung",
+        "diabetes", "herpes", "hydra", "hemo", "chyper", "phyper", "eclamp",
+        "incervix", "pre4000", "preterm", "renal", "rh", "uterine", "othermr",
+        "tobacco", "alcohol", "cigar6", "drink5", "crace", "data_year",
+        "nprevistq", "dfageq", "feduc6", "dlivord_min", "dtotord_min", "bord",
+        "brstate_reg", "stoccfipb_reg", "mplbir_reg",
+    ),
 }
-RESULTADO = {"synthetic/jobs": "re78", "synthetic/ihdp": "outcome"}
+RESULTADO = {
+    "synthetic/jobs": "re78",
+    "synthetic/ihdp": "outcome",
+    "synthetic/twins": "outcome",
+}
+GRUPO = {"synthetic/twins": "pair_id"}
+EXCLUIDAS_PREDICTORES = {"row_id", "pair_id", "twin_side", "infant_id_0", "infant_id_1"}
 
 
 # ---------------------------------------------------------------- esquema C-01
@@ -34,9 +50,21 @@ class EsquemaCausal:
     tratamiento: str = "treatment"
     resultado: str = field(default_factory=lambda: RESULTADO[ESCENARIO])
     covariables: tuple = field(default_factory=lambda: COVARIABLES[ESCENARIO])
+    grupo: str | None = field(default_factory=lambda: GRUPO.get(ESCENARIO))
 
     def columnas(self) -> list[str]:
         return [self.tratamiento, self.resultado, *self.covariables]
+
+    def predictor_columns(self) -> list[str]:
+        """Covariables de X; los identificadores y el grupo nunca entran al modelo."""
+        return [c for c in self.covariables if c not in EXCLUIDAS_PREDICTORES]
+
+    def grupos(self, col: dict[str, np.ndarray]) -> np.ndarray:
+        if not self.grupo:
+            return np.arange(len(col[self.tratamiento]))
+        if self.grupo not in col:
+            raise ValueError(f"columna de agrupación ausente: {self.grupo}")
+        return np.asarray(col[self.grupo])
 
     def validar(self, columnas_datos: list[str], valores_tratamiento) -> None:
         # C-01: cada columna, un solo rol; el rechazo nombra a la culpable.
@@ -51,6 +79,10 @@ class EsquemaCausal:
         if np.unique(np.asarray(valores_tratamiento)).size < 2:
             raise ValueError(
                 f"el tratamiento '{self.tratamiento}' no varía en los datos")
+        if self.grupo and self.grupo not in columnas_datos:
+            raise ValueError(f"columna de agrupación ausente: {self.grupo}")
+        if set(self.predictor_columns()) & EXCLUIDAS_PREDICTORES:
+            raise ValueError("un identificador o grupo fue incluido como predictor")
 
 
 # ------------------------------------------------------------------ carga CSV

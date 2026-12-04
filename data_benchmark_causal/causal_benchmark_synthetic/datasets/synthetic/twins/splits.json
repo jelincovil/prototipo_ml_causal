@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0-twins-long",
+  "scenario_id": "synthetic_twins",
+  "source_observed_file": "observed.csv",
+  "source_truth_file": null,
+  "split_seed": 20261203,
+  "ratios_requested": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "split_method": "grouped_by_pair_id_random_60_20_20",
+  "row_id_definition": "zero-based positional row id in long observed.csv: 2 * pair_id + twin_side",
+  "pair_id_definition": "zero-based source row index shared by X, T and Y",
+  "n_total_pairs": 71345,
+  "n_total_rows": 142690,
+  "splits": {
+    "train": {
+      "n_pairs": 42807,
+      "n_rows": 85614,
+      "pair_id_min": 1,
+      "pair_id_max": 71343,
+      "pair_id_sha256": "e100a542ca8b52234fa8a71ddd0d8181fc200178f75ebb07abef006a130d4ccb",
+      "row_id_min": 2,
+      "row_id_max": 142687,
+      "row_id_sha256": "aaba77bf396024c6e150b4465789dd6bbfaa8536a3a62be24ca25aa38f08eafa",
+      "file": "observed_train.csv",
+      "file_sha256": "171efd91a1309b65efed8b574e849dd3e108b7889dda61a0657b065f20e8f08e",
+      "balance": {
+        "treatment": {
+          "n": 85614,
+          "mean": 0.5,
+          "std": 0.5,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 42807,
+            "1": 42807
+          }
+        },
+        "outcome": {
+          "n": 85614,
+          "mean": 0.036360875557735886,
+          "std": 0.18718643723948253,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 82501,
+            "1": 3113
+          }
+        },
+        "low_birth_weight": {
+          "n": 85614,
+          "mean": 0.5172868923306936,
+          "std": 0.4997010739967916,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 41327,
+            "1": 44287
+          }
+        }
+      }
+    },
+    "validation": {
+      "n_pairs": 14269,
+      "n_rows": 28538,
+      "pair_id_min": 2,
+      "pair_id_max": 71344,
+      "pair_id_sha256": "2576c5576fab0237d3966be8c6fe6dddd972ded2788f27edee2d2fb5d472d9ac",
+      "row_id_min": 4,
+      "row_id_max": 142689,
+      "row_id_sha256": "1da9e0234eca2caff671d3880209d51af2d6ef44c22898bff66e68d19f3b50a8",
+      "file": "observed_validation.csv",
+      "file_sha256": "e0027e20373c370df2bdcd6c95f870717ee309fe601fbf7a0043f7bc58d4c763",
+      "balance": {
+        "treatment": {
+          "n": 28538,
+          "mean": 0.5,
+          "std": 0.5,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 14269,
+            "1": 14269
+          }
+        },
+        "outcome": {
+          "n": 28538,
+          "mean": 0.03637255589039176,
+          "std": 0.18721536547087173,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 27500,
+            "1": 1038
+          }
+        },
+        "low_birth_weight": {
+          "n": 28538,
+          "mean": 0.5118088163150887,
+          "std": 0.4998605324060268,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "1": 14606,
+            "0": 13932
+          }
+        }
+      }
+    },
+    "test": {
+      "n_pairs": 14269,
+      "n_rows": 28538,
+      "pair_id_min": 0,
+      "pair_id_max": 71335,
+      "pair_id_sha256": "f7e2cdc3d9ee0f748af47efb11687ef5966ef42fe44c4156d1508750a6aab228",
+      "row_id_min": 0,
+      "row_id_max": 142671,
+      "row_id_sha256": "a9b3b699344faee5da37c0581ae7405d1ffa0f7e5caf03370a03e4c376c409c1",
+      "file": "observed_test.csv",
+      "file_sha256": "2cfe5d0c6de7c7f87de6fac641e5820f2c87fd93b2a91c58a301d1eaa49302d1",
+      "balance": {
+        "treatment": {
+          "n": 28538,
+          "mean": 0.5,
+          "std": 0.5,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 14269,
+            "1": 14269
+          }
+        },
+        "outcome": {
+          "n": 28538,
+          "mean": 0.03409489102249632,
+          "std": 0.18147294406787043,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "0": 27565,
+            "1": 973
+          }
+        },
+        "low_birth_weight": {
+          "n": 28538,
+          "mean": 0.5156983670894947,
+          "std": 0.49975350050872425,
+          "min": 0.0,
+          "max": 1.0,
+          "value_counts": {
+            "1": 14717,
+            "0": 13821
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "covers_all_pairs": true,
+    "covers_all_rows": true,
+    "no_pair_overlap": true,
+    "no_row_overlap": true,
+    "truth_splits": false
+  }
+}

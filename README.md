@@ -33,19 +33,15 @@ Docker (opcional):
 docker compose up
 ```
 
-Los scripts usan `uv`: instalan `uv` y Python 3.13 si faltan, **recrean `.venv`** e instalan `requirements.txt`. Son idempotentes, pero descartan paquetes adicionales o personalizaciones del entorno anterior. El lanzador gráfico, en cambio, reutiliza un entorno válido y solo lo recrea al elegir **Reparar entorno**. Ambas vías usan `synthetic/ihdp` y el champion conservado **`v0008`**, sin ejecutar `make demo` ni `make evidencia` y sin modificar `artifacts/`. Con los scripts, deja la terminal abierta y visita **http://127.0.0.1:8000/efecto**; también están disponibles **/salud** y **/docs**. Pulsa Ctrl-C para detenerlo. Con el lanzador, cierra la ventana o pulsa **Detener**.
+Los scripts usan `uv`: instalan `uv` y Python 3.13 si faltan, **recrean `.venv`** e instalan `requirements.txt`. Son idempotentes, pero descartan paquetes adicionales o personalizaciones del entorno anterior. La configuración Docker apunta a `synthetic/twins` y al champion `v0010`. Con los scripts, deja la terminal abierta y visita **http://127.0.0.1:8000/efecto**; para un perfil usa **POST /cate**. También están disponibles **/salud** y **/docs**. Pulsa Ctrl-C para detenerlo.
 
 Repositorio público del prototipo: **[github.com/jelincovil/prototipo_ml_causal](https://github.com/jelincovil/prototipo_ml_causal)**.
 
 **Acceso para auditoría (sin cuenta ni token):** [índice del código fuente y enlaces de texto directo](AUDITORIA.md) · [descargar ZIP](https://codeload.github.com/jelincovil/prototipo_ml_causal/zip/refs/heads/main).
 
-**Alcance:** Prototipo local de estimación causal con AIPW, abstención fuera de soporte y monitoreo, con datos sintéticos. No es un sistema desplegado ni un producto clínico o laboral.
+**Alcance:** Prototipo local de estimación causal con `CausalForestDML`, CATE, abstención fuera de soporte y monitoreo. El escenario principal es `synthetic/twins`, un dataset observacional de pares de gemelos; no es un producto clínico ni una prueba de identificación causal.
 
-Usa los escenarios `synthetic/ihdp` y `synthetic/jobs`. Estima el ATE con AIPW y
-cross-fitting, declara los supuestos de identificación, acompaña el resultado con
-sensibilidad y placebos, y lo publica mediante un registro versionado, un monitor
-y una API con abstención. No usar para decisiones clínicas, laborales o de
-política pública.
+El tratamiento operativo de Twins es `is_heavier` y el resultado es mortalidad infantil. El modelo usa `GroupKFold` por `pair_id`, guarda el bosque como `.pkl` con hash en el registro y expone `GET /efecto` para ATE y `POST /cate` para CATE. Los DAGs y la revisión de identificabilidad están en [`identificabilidad_twins/`](identificabilidad_twins/) y la guía operativa en [`docs/CAUSAL_FOREST_TWINS.md`](docs/CAUSAL_FOREST_TWINS.md). No usar para decisiones clínicas, individuales o de política pública.
 
 ## Supuestos y consecuencias
 

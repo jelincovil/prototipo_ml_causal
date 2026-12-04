@@ -11,11 +11,12 @@ fi
 
 # shellcheck disable=SC1091
 source .venv/bin/activate
-export SIC_ESCENARIO="synthetic/ihdp"
+export SIC_ESCENARIO="synthetic/twins"
 
 printf 'Escenario: %s\n' "$SIC_ESCENARIO"
 printf 'URL: http://127.0.0.1:8000\n'
 printf 'Endpoints: http://127.0.0.1:8000/efecto\n'
+printf '           http://127.0.0.1:8000/cate\n'
 printf '           http://127.0.0.1:8000/salud\n'
 printf '           http://127.0.0.1:8000/docs\n'
 printf 'Detén el servicio con Ctrl-C.\n'

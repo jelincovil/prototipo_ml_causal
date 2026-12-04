@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0-twins-exploratory",
+  "scenario_id": "synthetic_twins",
+  "identification_status": "not_evaluated",
+  "treatment": "treatment / is_heavier",
+  "outcome": "outcome / mortality",
+  "latent_variables": [
+    "zygosity_genetics",
+    "fetal_health_or_congenital_anomaly",
+    "placental_function_or_sharing",
+    "fetal_distress",
+    "selection_alive_linked"
+  ],
+  "valid_adjustment_sets": [],
+  "assumptions": [
+    "No se declara ignorabilidad por el solo hecho de haber generado el formato.",
+    "El par debe respetarse en particiones, errores estándar y cualquier validación.",
+    "Peso al nacer e is_heavier son exposiciones observacionales; el estimando clínico requiere aprobación separada."
+  ],
+  "notes": [
+    "Consultar identificabilidad_twins/dags_twins.json antes de seleccionar un DAG o conjunto de ajuste.",
+    "Este archivo no contiene verdad contrafactual ni se utiliza para estimar o calibrar."
+  ]
+}

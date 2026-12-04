@@ -1,0 +1,2544 @@
+{
+  "schema_version": "1.0-dowhy-verification",
+  "tool": "DoWhy 0.14",
+  "input": "dags_twins.json",
+  "n_dags": 24,
+  "method": {
+    "graphical": "CausalModel.identify_effect(proceed_when_unidentifiable=True)",
+    "todos_los_nodos_observados": "prueba de identificabilidad del DAG declarado",
+    "solo_datos_twins": "nodos con observado_en_dataset=false se marcan como latentes antes de identificar",
+    "warning": "La prueba gráfica no valida supuestos clínicos, medición, consistencia, SUTVA, dependencia intra-par ni calidad de los datos."
+  },
+  "selected_dag": {
+    "id": "twins_dag_03_heavier_twin_benchmark",
+    "titulo": "Comparación del gemelo pesado frente al ligero",
+    "tratamiento": "is_heavier",
+    "resultado": "mortality",
+    "nodos_no_observados_en_dataset": [
+      "zygosity_genetics",
+      "placental_function"
+    ],
+    "ancestros_latentes_comunes": [
+      "placental_function",
+      "zygosity_genetics"
+    ],
+    "verificacion_dowhy": {
+      "todos_los_nodos_observados": {
+        "ok": true,
+        "identifiable": true,
+        "backdoor_variables": {
+          "backdoor1": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ],
+          "backdoor2": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ],
+          "backdoor": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ]
+        },
+        "general_adjustment_variables": {
+          "general1": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ],
+          "general_adjustment": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ]
+        },
+        "frontdoor_variables": [],
+        "instrumental_variables": [],
+        "default_backdoor": [
+          "placental_function",
+          "pair_id",
+          "birth_order",
+          "zygosity_genetics",
+          "gestational_age"
+        ],
+        "default_adjustment": [
+          "placental_function",
+          "pair_id",
+          "birth_order",
+          "zygosity_genetics",
+          "gestational_age"
+        ],
+        "estimands": {
+          "backdoor1": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+          "backdoor2": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+          "backdoor": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+          "iv": null,
+          "frontdoor": null,
+          "general1": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+          "general_adjustment": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])"
+        },
+        "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n     d                                                                                       ↪\n────────────(E[mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestationa ↪\nd[isₕₑₐᵥᵢₑᵣ]                                                                                 ↪\n\n↪        \n↪ l_age])\n↪        \nEstimand assumption 1, Unconfoundedness: If U→{is_heavier} and U→mortality then P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age,U) = P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n     d                                                                                       ↪\n────────────(E[mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestationa ↪\nd[isₕₑₐᵥᵢₑᵣ]                                                                                 ↪\n\n↪        \n↪ l_age])\n↪        \nEstimand assumption 1, Unconfoundedness: If U→{is_heavier} and U→mortality then P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age,U) = P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age)\n"
+      },
+      "solo_datos_twins": {
+        "ok": true,
+        "identifiable": false,
+        "backdoor_variables": {},
+        "general_adjustment_variables": {},
+        "frontdoor_variables": [],
+        "instrumental_variables": [],
+        "default_backdoor": null,
+        "default_adjustment": null,
+        "estimands": {
+          "backdoor": null,
+          "iv": null,
+          "frontdoor": null,
+          "general_adjustment": null
+        },
+        "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+      }
+    },
+    "fit_score": 16,
+    "fit_reasons": [
+      "mortalidad infantil como resultado",
+      "comparación intra-par del gemelo pesado frente al ligero",
+      "estructura explícita por par",
+      "edad gestacional",
+      "referencia principal de Twins",
+      "coincide con el benchmark DoWhy"
+    ]
+  },
+  "selected_dag_current_data": {
+    "id": "twins_dag_16_birth_order",
+    "titulo": "Orden de nacimiento y mortalidad",
+    "tratamiento": "birth_order",
+    "resultado": "mortality",
+    "nodos_no_observados_en_dataset": [
+      "placental_function"
+    ],
+    "ancestros_latentes_comunes": [],
+    "verificacion_dowhy": {
+      "todos_los_nodos_observados": {
+        "ok": true,
+        "identifiable": true,
+        "backdoor_variables": {
+          "backdoor1": [
+            "pair_id",
+            "placental_function"
+          ],
+          "backdoor2": [
+            "pair_id"
+          ],
+          "backdoor": [
+            "pair_id"
+          ]
+        },
+        "general_adjustment_variables": {
+          "general1": [
+            "pair_id"
+          ],
+          "general_adjustment": [
+            "pair_id"
+          ]
+        },
+        "frontdoor_variables": [],
+        "instrumental_variables": [],
+        "default_backdoor": [
+          "pair_id"
+        ],
+        "default_adjustment": [
+          "pair_id"
+        ],
+        "estimands": {
+          "backdoor1": "Derivative(Expectation(mortality|pair_id,placental_function), [birth_order])",
+          "backdoor2": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "backdoor": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "iv": null,
+          "frontdoor": null,
+          "general1": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "general_adjustment": "Derivative(Expectation(mortality|pair_id), [birth_order])"
+        },
+        "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n"
+      },
+      "solo_datos_twins": {
+        "ok": true,
+        "identifiable": true,
+        "backdoor_variables": {
+          "backdoor1": [
+            "pair_id"
+          ],
+          "backdoor2": [
+            "pair_id"
+          ],
+          "backdoor": [
+            "pair_id"
+          ]
+        },
+        "general_adjustment_variables": {
+          "general1": [
+            "pair_id"
+          ],
+          "general_adjustment": [
+            "pair_id"
+          ]
+        },
+        "frontdoor_variables": [],
+        "instrumental_variables": [],
+        "default_backdoor": [
+          "pair_id"
+        ],
+        "default_adjustment": [
+          "pair_id"
+        ],
+        "estimands": {
+          "backdoor1": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "backdoor2": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "backdoor": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "iv": null,
+          "frontdoor": null,
+          "general1": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+          "general_adjustment": "Derivative(Expectation(mortality|pair_id), [birth_order])"
+        },
+        "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n"
+      }
+    },
+    "fit_score": 14,
+    "fit_reasons": [
+      "mortalidad infantil como resultado",
+      "estructura explícita por par",
+      "peso en gramos disponible",
+      "referencia principal de Twins",
+      "identificable bajo las variables actualmente medidas"
+    ]
+  },
+  "selection_note": "Seleccionado entre los DAGs identificables bajo el grafo declarado por su mejor ajuste a la literatura de Twins. No es identificable con las variables actualmente medidas porque contiene causas latentes; no debe usarse todavía para una estimación causal observacional.",
+  "counts": {
+    "graph_identifiable": 24,
+    "identifiable_with_currently_measured_nodes": 7
+  },
+  "selected_graph_files": {
+    "dot": "dag_seleccionado_twins.dot",
+    "svg": "dag_seleccionado_twins.svg",
+    "png": "dag_seleccionado_twins.png"
+  },
+  "results": [
+    {
+      "id": "twins_dag_01_birth_weight_total_effect",
+      "titulo": "Efecto total del peso al nacer sobre mortalidad",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context",
+        "fetal_health",
+        "placental_function"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_health",
+        "placental_function",
+        "socioeconomic_context"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "placental_function",
+              "socioeconomic_context",
+              "smoking",
+              "maternal_education",
+              "maternal_age",
+              "fetal_health",
+              "race_ethnicity",
+              "prenatal_care",
+              "gestational_age"
+            ],
+            "backdoor2": [
+              "placental_function",
+              "socioeconomic_context",
+              "smoking",
+              "maternal_education",
+              "maternal_age",
+              "fetal_health",
+              "race_ethnicity",
+              "prenatal_care",
+              "gestational_age"
+            ],
+            "backdoor": [
+              "placental_function",
+              "socioeconomic_context",
+              "smoking",
+              "maternal_education",
+              "maternal_age",
+              "fetal_health",
+              "race_ethnicity",
+              "prenatal_care",
+              "gestational_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "placental_function",
+              "socioeconomic_context",
+              "prenatal_care",
+              "smoking",
+              "maternal_education",
+              "fetal_health",
+              "race_ethnicity",
+              "gestational_age",
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "placental_function",
+              "socioeconomic_context",
+              "prenatal_care",
+              "smoking",
+              "maternal_education",
+              "fetal_health",
+              "race_ethnicity",
+              "gestational_age",
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "placental_function",
+            "socioeconomic_context",
+            "smoking",
+            "maternal_education",
+            "maternal_age",
+            "fetal_health",
+            "race_ethnicity",
+            "prenatal_care",
+            "gestational_age"
+          ],
+          "default_adjustment": [
+            "placental_function",
+            "socioeconomic_context",
+            "prenatal_care",
+            "smoking",
+            "maternal_education",
+            "fetal_health",
+            "race_ethnicity",
+            "gestational_age",
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|placental_function,socioeconomic_context,smoking,maternal_education,maternal_age,fetal_health,race_ethnicity,prenatal_care,gestational_age), [birth_weight])",
+            "backdoor2": "Derivative(Expectation(mortality|placental_function,socioeconomic_context,smoking,maternal_education,maternal_age,fetal_health,race_ethnicity,prenatal_care,gestational_age), [birth_weight])",
+            "backdoor": "Derivative(Expectation(mortality|placental_function,socioeconomic_context,smoking,maternal_education,maternal_age,fetal_health,race_ethnicity,prenatal_care,gestational_age), [birth_weight])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|placental_function,socioeconomic_context,prenatal_care,smoking,maternal_education,fetal_health,race_ethnicity,gestational_age,maternal_age), [birth_weight])",
+            "general_adjustment": "Derivative(Expectation(mortality|placental_function,socioeconomic_context,prenatal_care,smoking,maternal_education,fetal_health,race_ethnicity,gestational_age,maternal_age), [birth_weight])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                                                     ↪\n───────────────(E[mortality|placental_function,socioeconomic_context,smoking,maternal_educat ↪\nd[birth_weight]                                                                              ↪\n\n↪                                                                             \n↪ ion,maternal_age,fetal_health,race_ethnicity,prenatal_care,gestational_age])\n↪                                                                             \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,placental_function,socioeconomic_context,smoking,maternal_education,maternal_age,fetal_health,race_ethnicity,prenatal_care,gestational_age,U) = P(mortality|birth_weight,placental_function,socioeconomic_context,smoking,maternal_education,maternal_age,fetal_health,race_ethnicity,prenatal_care,gestational_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                                                     ↪\n───────────────(E[mortality|placental_function,socioeconomic_context,prenatal_care,smoking,m ↪\nd[birth_weight]                                                                              ↪\n\n↪                                                                             \n↪ aternal_education,fetal_health,race_ethnicity,gestational_age,maternal_age])\n↪                                                                             \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,placental_function,socioeconomic_context,prenatal_care,smoking,maternal_education,fetal_health,race_ethnicity,gestational_age,maternal_age,U) = P(mortality|birth_weight,placental_function,socioeconomic_context,prenatal_care,smoking,maternal_education,fetal_health,race_ethnicity,gestational_age,maternal_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 13,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "peso al nacer como exposición central de Almond-Chay-Lee",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "referencia principal de Twins"
+      ]
+    },
+    {
+      "id": "twins_dag_02_low_birth_weight_binary",
+      "titulo": "Bajo peso al nacer como exposición binaria",
+      "tratamiento": "low_birth_weight",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_growth",
+        "fetal_health"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_growth",
+        "fetal_health"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_medical_risk",
+              "smoking",
+              "fetal_health",
+              "fetal_growth",
+              "gestational_age"
+            ],
+            "backdoor2": [
+              "maternal_medical_risk",
+              "smoking",
+              "fetal_health",
+              "fetal_growth",
+              "gestational_age"
+            ],
+            "backdoor": [
+              "maternal_medical_risk",
+              "smoking",
+              "fetal_health",
+              "fetal_growth",
+              "gestational_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_medical_risk",
+              "smoking",
+              "fetal_health",
+              "fetal_growth",
+              "gestational_age"
+            ],
+            "general_adjustment": [
+              "maternal_medical_risk",
+              "smoking",
+              "fetal_health",
+              "fetal_growth",
+              "gestational_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_medical_risk",
+            "smoking",
+            "fetal_health",
+            "fetal_growth",
+            "gestational_age"
+          ],
+          "default_adjustment": [
+            "maternal_medical_risk",
+            "smoking",
+            "fetal_health",
+            "fetal_growth",
+            "gestational_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age), [low_birth_weight])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age), [low_birth_weight])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age), [low_birth_weight])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age), [low_birth_weight])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age), [low_birth_weight])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n         d                                                                                   ↪\n───────────────────(E[mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gest ↪\nd[low_birth_weight]                                                                          ↪\n\n↪              \n↪ ational_age])\n↪              \nEstimand assumption 1, Unconfoundedness: If U→{low_birth_weight} and U→mortality then P(mortality|low_birth_weight,maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age,U) = P(mortality|low_birth_weight,maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n         d                                                                                   ↪\n───────────────────(E[mortality|maternal_medical_risk,smoking,fetal_health,fetal_growth,gest ↪\nd[low_birth_weight]                                                                          ↪\n\n↪              \n↪ ational_age])\n↪              \nEstimand assumption 1, Unconfoundedness: If U→{low_birth_weight} and U→mortality then P(mortality|low_birth_weight,maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age,U) = P(mortality|low_birth_weight,maternal_medical_risk,smoking,fetal_health,fetal_growth,gestational_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 3,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional"
+      ]
+    },
+    {
+      "id": "twins_dag_03_heavier_twin_benchmark",
+      "titulo": "Comparación del gemelo pesado frente al ligero",
+      "tratamiento": "is_heavier",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "zygosity_genetics",
+        "placental_function"
+      ],
+      "ancestros_latentes_comunes": [
+        "placental_function",
+        "zygosity_genetics"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "placental_function",
+              "pair_id",
+              "birth_order",
+              "zygosity_genetics",
+              "gestational_age"
+            ],
+            "backdoor2": [
+              "placental_function",
+              "pair_id",
+              "birth_order",
+              "zygosity_genetics",
+              "gestational_age"
+            ],
+            "backdoor": [
+              "placental_function",
+              "pair_id",
+              "birth_order",
+              "zygosity_genetics",
+              "gestational_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "placental_function",
+              "pair_id",
+              "birth_order",
+              "zygosity_genetics",
+              "gestational_age"
+            ],
+            "general_adjustment": [
+              "placental_function",
+              "pair_id",
+              "birth_order",
+              "zygosity_genetics",
+              "gestational_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ],
+          "default_adjustment": [
+            "placental_function",
+            "pair_id",
+            "birth_order",
+            "zygosity_genetics",
+            "gestational_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+            "backdoor2": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+            "backdoor": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])",
+            "general_adjustment": "Derivative(Expectation(mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestational_age), [is_heavier])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n     d                                                                                       ↪\n────────────(E[mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestationa ↪\nd[isₕₑₐᵥᵢₑᵣ]                                                                                 ↪\n\n↪        \n↪ l_age])\n↪        \nEstimand assumption 1, Unconfoundedness: If U→{is_heavier} and U→mortality then P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age,U) = P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n     d                                                                                       ↪\n────────────(E[mortality|placental_function,pair_id,birth_order,zygosity_genetics,gestationa ↪\nd[isₕₑₐᵥᵢₑᵣ]                                                                                 ↪\n\n↪        \n↪ l_age])\n↪        \nEstimand assumption 1, Unconfoundedness: If U→{is_heavier} and U→mortality then P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age,U) = P(mortality|is_heavier,placental_function,pair_id,birth_order,zygosity_genetics,gestational_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 16,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "comparación intra-par del gemelo pesado frente al ligero",
+        "estructura explícita por par",
+        "edad gestacional",
+        "referencia principal de Twins",
+        "coincide con el benchmark DoWhy"
+      ]
+    },
+    {
+      "id": "twins_dag_04_gestational_age",
+      "titulo": "Efecto de la edad gestacional sobre mortalidad",
+      "tratamiento": "gestational_age",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "infection",
+        "twin_complication",
+        "fetal_health"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_health",
+        "infection",
+        "twin_complication"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "infection",
+              "maternal_medical_risk",
+              "fetal_health",
+              "twin_complication"
+            ],
+            "backdoor2": [
+              "infection",
+              "maternal_medical_risk",
+              "fetal_health",
+              "twin_complication"
+            ],
+            "backdoor": [
+              "infection",
+              "maternal_medical_risk",
+              "fetal_health",
+              "twin_complication"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "infection",
+              "maternal_medical_risk",
+              "fetal_health",
+              "twin_complication"
+            ],
+            "general_adjustment": [
+              "infection",
+              "maternal_medical_risk",
+              "fetal_health",
+              "twin_complication"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "infection",
+            "maternal_medical_risk",
+            "fetal_health",
+            "twin_complication"
+          ],
+          "default_adjustment": [
+            "infection",
+            "maternal_medical_risk",
+            "fetal_health",
+            "twin_complication"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|infection,maternal_medical_risk,fetal_health,twin_complication), [gestational_age])",
+            "backdoor2": "Derivative(Expectation(mortality|infection,maternal_medical_risk,fetal_health,twin_complication), [gestational_age])",
+            "backdoor": "Derivative(Expectation(mortality|infection,maternal_medical_risk,fetal_health,twin_complication), [gestational_age])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|infection,maternal_medical_risk,fetal_health,twin_complication), [gestational_age])",
+            "general_adjustment": "Derivative(Expectation(mortality|infection,maternal_medical_risk,fetal_health,twin_complication), [gestational_age])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n        d                                                                                    ↪\n──────────────────(E[mortality|infection,maternal_medical_risk,fetal_health,twin_complicatio ↪\nd[gestational_age]                                                                           ↪\n\n↪    \n↪ n])\n↪    \nEstimand assumption 1, Unconfoundedness: If U→{gestational_age} and U→mortality then P(mortality|gestational_age,infection,maternal_medical_risk,fetal_health,twin_complication,U) = P(mortality|gestational_age,infection,maternal_medical_risk,fetal_health,twin_complication)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n        d                                                                                    ↪\n──────────────────(E[mortality|infection,maternal_medical_risk,fetal_health,twin_complicatio ↪\nd[gestational_age]                                                                           ↪\n\n↪    \n↪ n])\n↪    \nEstimand assumption 1, Unconfoundedness: If U→{gestational_age} and U→mortality then P(mortality|gestational_age,infection,maternal_medical_risk,fetal_health,twin_complication,U) = P(mortality|gestational_age,infection,maternal_medical_risk,fetal_health,twin_complication)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_05_smoking_total_effect",
+      "titulo": "Efecto total del tabaquismo prenatal",
+      "tratamiento": "smoking",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context",
+        "fetal_growth"
+      ],
+      "ancestros_latentes_comunes": [
+        "socioeconomic_context"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "socioeconomic_context",
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "socioeconomic_context",
+              "maternal_age"
+            ],
+            "backdoor": [
+              "socioeconomic_context",
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "socioeconomic_context",
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "socioeconomic_context",
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "socioeconomic_context",
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "socioeconomic_context",
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|socioeconomic_context,maternal_age), [smoking])",
+            "backdoor2": "Derivative(Expectation(mortality|socioeconomic_context,maternal_age), [smoking])",
+            "backdoor": "Derivative(Expectation(mortality|socioeconomic_context,maternal_age), [smoking])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|socioeconomic_context,maternal_age), [smoking])",
+            "general_adjustment": "Derivative(Expectation(mortality|socioeconomic_context,maternal_age), [smoking])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n    d                                                      \n──────────(E[mortality|socioeconomic_context,maternal_age])\nd[smoking]                                                 \nEstimand assumption 1, Unconfoundedness: If U→{smoking} and U→mortality then P(mortality|smoking,socioeconomic_context,maternal_age,U) = P(mortality|smoking,socioeconomic_context,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n    d                                                      \n──────────(E[mortality|socioeconomic_context,maternal_age])\nd[smoking]                                                 \nEstimand assumption 1, Unconfoundedness: If U→{smoking} and U→mortality then P(mortality|smoking,socioeconomic_context,maternal_age,U) = P(mortality|smoking,socioeconomic_context,maternal_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "referencia principal de Twins"
+      ]
+    },
+    {
+      "id": "twins_dag_06_prenatal_care",
+      "titulo": "Atención prenatal y mortalidad",
+      "tratamiento": "prenatal_care",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context"
+      ],
+      "ancestros_latentes_comunes": [
+        "socioeconomic_context"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_medical_risk",
+              "socioeconomic_context"
+            ],
+            "backdoor2": [
+              "maternal_medical_risk",
+              "socioeconomic_context"
+            ],
+            "backdoor": [
+              "maternal_medical_risk",
+              "socioeconomic_context"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_medical_risk",
+              "socioeconomic_context"
+            ],
+            "general_adjustment": [
+              "maternal_medical_risk",
+              "socioeconomic_context"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_medical_risk",
+            "socioeconomic_context"
+          ],
+          "default_adjustment": [
+            "maternal_medical_risk",
+            "socioeconomic_context"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_medical_risk,socioeconomic_context), [prenatal_care])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_medical_risk,socioeconomic_context), [prenatal_care])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_medical_risk,socioeconomic_context), [prenatal_care])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_medical_risk,socioeconomic_context), [prenatal_care])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_medical_risk,socioeconomic_context), [prenatal_care])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                                  \n────────────────(E[mortality|maternal_medical_risk,socioeconomic_context])\nd[prenatal_care]                                                          \nEstimand assumption 1, Unconfoundedness: If U→{prenatal_care} and U→mortality then P(mortality|prenatal_care,maternal_medical_risk,socioeconomic_context,U) = P(mortality|prenatal_care,maternal_medical_risk,socioeconomic_context)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                                  \n────────────────(E[mortality|maternal_medical_risk,socioeconomic_context])\nd[prenatal_care]                                                          \nEstimand assumption 1, Unconfoundedness: If U→{prenatal_care} and U→mortality then P(mortality|prenatal_care,maternal_medical_risk,socioeconomic_context,U) = P(mortality|prenatal_care,maternal_medical_risk,socioeconomic_context)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_07_maternal_hypertension",
+      "titulo": "Hipertensión materna, crecimiento y mortalidad",
+      "tratamiento": "maternal_hypertension",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "placental_function",
+        "fetal_growth"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "maternal_age"
+            ],
+            "backdoor": [
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n           d                                       \n────────────────────────(E[mortality|maternal_age])\nd[maternal_hypertension]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_hypertension} and U→mortality then P(mortality|maternal_hypertension,maternal_age,U) = P(mortality|maternal_hypertension,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n           d                                       \n────────────────────────(E[mortality|maternal_age])\nd[maternal_hypertension]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_hypertension} and U→mortality then P(mortality|maternal_hypertension,maternal_age,U) = P(mortality|maternal_hypertension,maternal_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "maternal_age"
+            ],
+            "backdoor": [
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_age), [maternal_hypertension])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n           d                                       \n────────────────────────(E[mortality|maternal_age])\nd[maternal_hypertension]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_hypertension} and U→mortality then P(mortality|maternal_hypertension,maternal_age,U) = P(mortality|maternal_hypertension,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n           d                                       \n────────────────────────(E[mortality|maternal_age])\nd[maternal_hypertension]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_hypertension} and U→mortality then P(mortality|maternal_hypertension,maternal_age,U) = P(mortality|maternal_hypertension,maternal_age)\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_08_maternal_diabetes",
+      "titulo": "Diabetes materna y resultado infantil",
+      "tratamiento": "maternal_diabetes",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_health"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "maternal_age"
+            ],
+            "backdoor": [
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n         d                                     \n────────────────────(E[mortality|maternal_age])\nd[maternal_diabetes]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_diabetes} and U→mortality then P(mortality|maternal_diabetes,maternal_age,U) = P(mortality|maternal_diabetes,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n         d                                     \n────────────────────(E[mortality|maternal_age])\nd[maternal_diabetes]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_diabetes} and U→mortality then P(mortality|maternal_diabetes,maternal_age,U) = P(mortality|maternal_diabetes,maternal_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "maternal_age"
+            ],
+            "backdoor": [
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_age), [maternal_diabetes])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n         d                                     \n────────────────────(E[mortality|maternal_age])\nd[maternal_diabetes]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_diabetes} and U→mortality then P(mortality|maternal_diabetes,maternal_age,U) = P(mortality|maternal_diabetes,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n         d                                     \n────────────────────(E[mortality|maternal_age])\nd[maternal_diabetes]                           \nEstimand assumption 1, Unconfoundedness: If U→{maternal_diabetes} and U→mortality then P(mortality|maternal_diabetes,maternal_age,U) = P(mortality|maternal_diabetes,maternal_age)\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_09_maternal_age",
+      "titulo": "Edad materna y mortalidad infantil",
+      "tratamiento": "maternal_age",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context"
+      ],
+      "ancestros_latentes_comunes": [
+        "socioeconomic_context"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "socioeconomic_context"
+            ],
+            "backdoor2": [
+              "socioeconomic_context"
+            ],
+            "backdoor": [
+              "socioeconomic_context"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "socioeconomic_context"
+            ],
+            "general_adjustment": [
+              "socioeconomic_context"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "socioeconomic_context"
+          ],
+          "default_adjustment": [
+            "socioeconomic_context"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|socioeconomic_context), [maternal_age])",
+            "backdoor2": "Derivative(Expectation(mortality|socioeconomic_context), [maternal_age])",
+            "backdoor": "Derivative(Expectation(mortality|socioeconomic_context), [maternal_age])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|socioeconomic_context), [maternal_age])",
+            "general_adjustment": "Derivative(Expectation(mortality|socioeconomic_context), [maternal_age])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                           \n───────────────(E[mortality|socioeconomic_context])\nd[maternal_age]                                    \nEstimand assumption 1, Unconfoundedness: If U→{maternal_age} and U→mortality then P(mortality|maternal_age,socioeconomic_context,U) = P(mortality|maternal_age,socioeconomic_context)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                           \n───────────────(E[mortality|socioeconomic_context])\nd[maternal_age]                                    \nEstimand assumption 1, Unconfoundedness: If U→{maternal_age} and U→mortality then P(mortality|maternal_age,socioeconomic_context,U) = P(mortality|maternal_age,socioeconomic_context)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "referencia principal de Twins"
+      ]
+    },
+    {
+      "id": "twins_dag_10_socioeconomic_context",
+      "titulo": "Contexto socioeconómico y supervivencia",
+      "tratamiento": "socioeconomic_context",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [],
+            "backdoor2": [
+              "maternal_medical_risk"
+            ],
+            "backdoor3": [
+              "maternal_medical_risk"
+            ],
+            "backdoor": []
+          },
+          "general_adjustment_variables": {
+            "general1": [],
+            "general_adjustment": []
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [],
+          "default_adjustment": [],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality), [socioeconomic_context])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_medical_risk), [socioeconomic_context])",
+            "backdoor3": "Derivative(Expectation(mortality|maternal_medical_risk), [socioeconomic_context])",
+            "backdoor": "Derivative(Expectation(mortality), [socioeconomic_context])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality), [socioeconomic_context])",
+            "general_adjustment": "Derivative(Expectation(mortality), [socioeconomic_context])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n           d                          \n────────────────────────(E[mortality])\nd[socioeconomic_context]              \nEstimand assumption 1, Unconfoundedness: If U→{socioeconomic_context} and U→mortality then P(mortality|socioeconomic_context,,U) = P(mortality|socioeconomic_context,)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n           d                          \n────────────────────────(E[mortality])\nd[socioeconomic_context]              \nEstimand assumption 1, Unconfoundedness: If U→{socioeconomic_context} and U→mortality then P(mortality|socioeconomic_context,,U) = P(mortality|socioeconomic_context,)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [],
+            "backdoor2": [
+              "maternal_medical_risk"
+            ],
+            "backdoor3": [
+              "maternal_medical_risk"
+            ],
+            "backdoor": []
+          },
+          "general_adjustment_variables": {
+            "general1": [],
+            "general_adjustment": []
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [],
+          "default_adjustment": [],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality), [socioeconomic_context])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_medical_risk), [socioeconomic_context])",
+            "backdoor3": "Derivative(Expectation(mortality|maternal_medical_risk), [socioeconomic_context])",
+            "backdoor": "Derivative(Expectation(mortality), [socioeconomic_context])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality), [socioeconomic_context])",
+            "general_adjustment": "Derivative(Expectation(mortality), [socioeconomic_context])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n           d                          \n────────────────────────(E[mortality])\nd[socioeconomic_context]              \nEstimand assumption 1, Unconfoundedness: If U→{socioeconomic_context} and U→mortality then P(mortality|socioeconomic_context,,U) = P(mortality|socioeconomic_context,)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n           d                          \n────────────────────────(E[mortality])\nd[socioeconomic_context]              \nEstimand assumption 1, Unconfoundedness: If U→{socioeconomic_context} and U→mortality then P(mortality|socioeconomic_context,,U) = P(mortality|socioeconomic_context,)\n"
+        }
+      },
+      "fit_score": 11,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "peso en gramos disponible",
+        "referencia principal de Twins",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_11_preterm_birth",
+      "titulo": "Prematuridad y mortalidad",
+      "tratamiento": "preterm",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "infection",
+        "twin_complication"
+      ],
+      "ancestros_latentes_comunes": [
+        "infection",
+        "twin_complication"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "infection",
+              "maternal_medical_risk",
+              "twin_complication"
+            ],
+            "backdoor2": [
+              "infection",
+              "maternal_medical_risk",
+              "twin_complication"
+            ],
+            "backdoor": [
+              "infection",
+              "maternal_medical_risk",
+              "twin_complication"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "infection",
+              "maternal_medical_risk",
+              "twin_complication"
+            ],
+            "general_adjustment": [
+              "infection",
+              "maternal_medical_risk",
+              "twin_complication"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "infection",
+            "maternal_medical_risk",
+            "twin_complication"
+          ],
+          "default_adjustment": [
+            "infection",
+            "maternal_medical_risk",
+            "twin_complication"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|infection,maternal_medical_risk,twin_complication), [preterm])",
+            "backdoor2": "Derivative(Expectation(mortality|infection,maternal_medical_risk,twin_complication), [preterm])",
+            "backdoor": "Derivative(Expectation(mortality|infection,maternal_medical_risk,twin_complication), [preterm])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|infection,maternal_medical_risk,twin_complication), [preterm])",
+            "general_adjustment": "Derivative(Expectation(mortality|infection,maternal_medical_risk,twin_complication), [preterm])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n    d                                                                     \n──────────(E[mortality|infection,maternal_medical_risk,twin_complication])\nd[preterm]                                                                \nEstimand assumption 1, Unconfoundedness: If U→{preterm} and U→mortality then P(mortality|preterm,infection,maternal_medical_risk,twin_complication,U) = P(mortality|preterm,infection,maternal_medical_risk,twin_complication)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n    d                                                                     \n──────────(E[mortality|infection,maternal_medical_risk,twin_complication])\nd[preterm]                                                                \nEstimand assumption 1, Unconfoundedness: If U→{preterm} and U→mortality then P(mortality|preterm,infection,maternal_medical_risk,twin_complication,U) = P(mortality|preterm,infection,maternal_medical_risk,twin_complication)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_12_fetal_growth_restriction",
+      "titulo": "Restricción del crecimiento fetal",
+      "tratamiento": "fetal_growth",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "placental_function",
+        "fetal_growth"
+      ],
+      "ancestros_latentes_comunes": [
+        "placental_function"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "smoking",
+              "placental_function",
+              "gestational_age",
+              "maternal_hypertension"
+            ],
+            "backdoor2": [
+              "smoking",
+              "placental_function",
+              "gestational_age",
+              "maternal_hypertension"
+            ],
+            "backdoor": [
+              "smoking",
+              "placental_function",
+              "gestational_age",
+              "maternal_hypertension"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "placental_function",
+              "gestational_age",
+              "smoking",
+              "maternal_hypertension"
+            ],
+            "general_adjustment": [
+              "placental_function",
+              "gestational_age",
+              "smoking",
+              "maternal_hypertension"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "smoking",
+            "placental_function",
+            "gestational_age",
+            "maternal_hypertension"
+          ],
+          "default_adjustment": [
+            "placental_function",
+            "gestational_age",
+            "smoking",
+            "maternal_hypertension"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|smoking,placental_function,gestational_age,maternal_hypertension), [fetal_growth])",
+            "backdoor2": "Derivative(Expectation(mortality|smoking,placental_function,gestational_age,maternal_hypertension), [fetal_growth])",
+            "backdoor": "Derivative(Expectation(mortality|smoking,placental_function,gestational_age,maternal_hypertension), [fetal_growth])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|placental_function,gestational_age,smoking,maternal_hypertension), [fetal_growth])",
+            "general_adjustment": "Derivative(Expectation(mortality|placental_function,gestational_age,smoking,maternal_hypertension), [fetal_growth])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                                                      \n───────────────(E[mortality|smoking,placental_function,gestational_age,maternal_hypertension])\nd[fetal_growth]                                                                               \nEstimand assumption 1, Unconfoundedness: If U→{fetal_growth} and U→mortality then P(mortality|fetal_growth,smoking,placental_function,gestational_age,maternal_hypertension,U) = P(mortality|fetal_growth,smoking,placental_function,gestational_age,maternal_hypertension)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                                                      \n───────────────(E[mortality|placental_function,gestational_age,smoking,maternal_hypertension])\nd[fetal_growth]                                                                               \nEstimand assumption 1, Unconfoundedness: If U→{fetal_growth} and U→mortality then P(mortality|fetal_growth,placental_function,gestational_age,smoking,maternal_hypertension,U) = P(mortality|fetal_growth,placental_function,gestational_age,smoking,maternal_hypertension)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_13_fetal_anomaly",
+      "titulo": "Salud fetal o malformación como causa común",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_health",
+        "fetal_growth"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_growth",
+        "fetal_health"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "fetal_growth",
+              "gestational_age",
+              "fetal_health"
+            ],
+            "backdoor2": [
+              "fetal_growth",
+              "gestational_age",
+              "fetal_health"
+            ],
+            "backdoor": [
+              "fetal_growth",
+              "gestational_age",
+              "fetal_health"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "fetal_growth",
+              "gestational_age",
+              "fetal_health"
+            ],
+            "general_adjustment": [
+              "fetal_growth",
+              "gestational_age",
+              "fetal_health"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "fetal_growth",
+            "gestational_age",
+            "fetal_health"
+          ],
+          "default_adjustment": [
+            "fetal_growth",
+            "gestational_age",
+            "fetal_health"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|fetal_growth,gestational_age,fetal_health), [birth_weight])",
+            "backdoor2": "Derivative(Expectation(mortality|fetal_growth,gestational_age,fetal_health), [birth_weight])",
+            "backdoor": "Derivative(Expectation(mortality|fetal_growth,gestational_age,fetal_health), [birth_weight])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|fetal_growth,gestational_age,fetal_health), [birth_weight])",
+            "general_adjustment": "Derivative(Expectation(mortality|fetal_growth,gestational_age,fetal_health), [birth_weight])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                               \n───────────────(E[mortality|fetal_growth,gestational_age,fetal_health])\nd[birth_weight]                                                        \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,fetal_growth,gestational_age,fetal_health,U) = P(mortality|birth_weight,fetal_growth,gestational_age,fetal_health)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                               \n───────────────(E[mortality|fetal_growth,gestational_age,fetal_health])\nd[birth_weight]                                                        \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,fetal_growth,gestational_age,fetal_health,U) = P(mortality|birth_weight,fetal_growth,gestational_age,fetal_health)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 9,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "peso al nacer como exposición central de Almond-Chay-Lee",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_14_genetic_difference",
+      "titulo": "Genética, peso y mortalidad dentro del par",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "zygosity_genetics",
+        "fetal_health"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_health",
+        "zygosity_genetics"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "pair_id",
+              "zygosity_genetics",
+              "fetal_health"
+            ],
+            "backdoor2": [
+              "zygosity_genetics",
+              "fetal_health"
+            ],
+            "backdoor": [
+              "zygosity_genetics",
+              "fetal_health"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "zygosity_genetics",
+              "fetal_health"
+            ],
+            "general_adjustment": [
+              "zygosity_genetics",
+              "fetal_health"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "zygosity_genetics",
+            "fetal_health"
+          ],
+          "default_adjustment": [
+            "zygosity_genetics",
+            "fetal_health"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|pair_id,zygosity_genetics,fetal_health), [birth_weight])",
+            "backdoor2": "Derivative(Expectation(mortality|zygosity_genetics,fetal_health), [birth_weight])",
+            "backdoor": "Derivative(Expectation(mortality|zygosity_genetics,fetal_health), [birth_weight])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|zygosity_genetics,fetal_health), [birth_weight])",
+            "general_adjustment": "Derivative(Expectation(mortality|zygosity_genetics,fetal_health), [birth_weight])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                    \n───────────────(E[mortality|zygosity_genetics,fetal_health])\nd[birth_weight]                                             \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,zygosity_genetics,fetal_health,U) = P(mortality|birth_weight,zygosity_genetics,fetal_health)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                    \n───────────────(E[mortality|zygosity_genetics,fetal_health])\nd[birth_weight]                                             \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,zygosity_genetics,fetal_health,U) = P(mortality|birth_weight,zygosity_genetics,fetal_health)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 15,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "peso al nacer como exposición central de Almond-Chay-Lee",
+        "estructura explícita por par",
+        "peso en gramos disponible",
+        "referencia principal de Twins"
+      ]
+    },
+    {
+      "id": "twins_dag_15_placental_function",
+      "titulo": "Placenta, distribución intrauterina y resultado",
+      "tratamiento": "placental_function",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "twin_complication",
+        "placental_function"
+      ],
+      "ancestros_latentes_comunes": [
+        "twin_complication"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "twin_complication"
+            ],
+            "backdoor2": [
+              "twin_complication"
+            ],
+            "backdoor": [
+              "twin_complication"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "twin_complication"
+            ],
+            "general_adjustment": [
+              "twin_complication"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "twin_complication"
+          ],
+          "default_adjustment": [
+            "twin_complication"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|twin_complication), [placental_function])",
+            "backdoor2": "Derivative(Expectation(mortality|twin_complication), [placental_function])",
+            "backdoor": "Derivative(Expectation(mortality|twin_complication), [placental_function])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|twin_complication), [placental_function])",
+            "general_adjustment": "Derivative(Expectation(mortality|twin_complication), [placental_function])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n          d                                          \n─────────────────────(E[mortality|twin_complication])\nd[placental_function]                                \nEstimand assumption 1, Unconfoundedness: If U→{placental_function} and U→mortality then P(mortality|placental_function,twin_complication,U) = P(mortality|placental_function,twin_complication)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n          d                                          \n─────────────────────(E[mortality|twin_complication])\nd[placental_function]                                \nEstimand assumption 1, Unconfoundedness: If U→{placental_function} and U→mortality then P(mortality|placental_function,twin_complication,U) = P(mortality|placental_function,twin_complication)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_16_birth_order",
+      "titulo": "Orden de nacimiento y mortalidad",
+      "tratamiento": "birth_order",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "placental_function"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "pair_id",
+              "placental_function"
+            ],
+            "backdoor2": [
+              "pair_id"
+            ],
+            "backdoor": [
+              "pair_id"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "pair_id"
+            ],
+            "general_adjustment": [
+              "pair_id"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "pair_id"
+          ],
+          "default_adjustment": [
+            "pair_id"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|pair_id,placental_function), [birth_order])",
+            "backdoor2": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "backdoor": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "general_adjustment": "Derivative(Expectation(mortality|pair_id), [birth_order])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "pair_id"
+            ],
+            "backdoor2": [
+              "pair_id"
+            ],
+            "backdoor": [
+              "pair_id"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "pair_id"
+            ],
+            "general_adjustment": [
+              "pair_id"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "pair_id"
+          ],
+          "default_adjustment": [
+            "pair_id"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "backdoor2": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "backdoor": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|pair_id), [birth_order])",
+            "general_adjustment": "Derivative(Expectation(mortality|pair_id), [birth_order])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n      d                             \n──────────────(E[mortality|pair_id])\nd[birth_order]                      \nEstimand assumption 1, Unconfoundedness: If U→{birth_order} and U→mortality then P(mortality|birth_order,pair_id,U) = P(mortality|birth_order,pair_id)\n"
+        }
+      },
+      "fit_score": 14,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "estructura explícita por par",
+        "peso en gramos disponible",
+        "referencia principal de Twins",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_17_sex_between_pairs",
+      "titulo": "Sexo y mortalidad entre pares del mismo sexo",
+      "tratamiento": "sex",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_health",
+        "selection_alive_linked"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [],
+            "backdoor": []
+          },
+          "general_adjustment_variables": {
+            "general1": [],
+            "general_adjustment": []
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [],
+          "default_adjustment": [],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality), [sex])",
+            "backdoor": "Derivative(Expectation(mortality), [sex])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality), [sex])",
+            "general_adjustment": "Derivative(Expectation(mortality), [sex])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n  d                 \n──────(E[mortality])\nd[sex]              \nEstimand assumption 1, Unconfoundedness: If U→{sex} and U→mortality then P(mortality|sex,,U) = P(mortality|sex,)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n  d                 \n──────(E[mortality])\nd[sex]              \nEstimand assumption 1, Unconfoundedness: If U→{sex} and U→mortality then P(mortality|sex,,U) = P(mortality|sex,)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [],
+            "backdoor": []
+          },
+          "general_adjustment_variables": {
+            "general1": [],
+            "general_adjustment": []
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [],
+          "default_adjustment": [],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality), [sex])",
+            "backdoor": "Derivative(Expectation(mortality), [sex])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality), [sex])",
+            "general_adjustment": "Derivative(Expectation(mortality), [sex])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n  d                 \n──────(E[mortality])\nd[sex]              \nEstimand assumption 1, Unconfoundedness: If U→{sex} and U→mortality then P(mortality|sex,,U) = P(mortality|sex,)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n  d                 \n──────(E[mortality])\nd[sex]              \nEstimand assumption 1, Unconfoundedness: If U→{sex} and U→mortality then P(mortality|sex,,U) = P(mortality|sex,)\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_18_delivery_care",
+      "titulo": "Atención del parto y mortalidad con gravedad fetal",
+      "tratamiento": "delivery_care",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_distress"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_distress"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "maternal_medical_risk",
+              "fetal_distress",
+              "gestational_age",
+              "birth_weight"
+            ],
+            "backdoor2": [
+              "maternal_medical_risk",
+              "fetal_distress"
+            ],
+            "backdoor": [
+              "maternal_medical_risk",
+              "fetal_distress"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_medical_risk",
+              "fetal_distress"
+            ],
+            "general_adjustment": [
+              "maternal_medical_risk",
+              "fetal_distress"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "maternal_medical_risk",
+            "fetal_distress"
+          ],
+          "default_adjustment": [
+            "maternal_medical_risk",
+            "fetal_distress"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|maternal_medical_risk,fetal_distress,gestational_age,birth_weight), [delivery_care])",
+            "backdoor2": "Derivative(Expectation(mortality|maternal_medical_risk,fetal_distress), [delivery_care])",
+            "backdoor": "Derivative(Expectation(mortality|maternal_medical_risk,fetal_distress), [delivery_care])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_medical_risk,fetal_distress), [delivery_care])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_medical_risk,fetal_distress), [delivery_care])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                           \n────────────────(E[mortality|maternal_medical_risk,fetal_distress])\nd[delivery_care]                                                   \nEstimand assumption 1, Unconfoundedness: If U→{delivery_care} and U→mortality then P(mortality|delivery_care,maternal_medical_risk,fetal_distress,U) = P(mortality|delivery_care,maternal_medical_risk,fetal_distress)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                           \n────────────────(E[mortality|maternal_medical_risk,fetal_distress])\nd[delivery_care]                                                   \nEstimand assumption 1, Unconfoundedness: If U→{delivery_care} and U→mortality then P(mortality|delivery_care,maternal_medical_risk,fetal_distress,U) = P(mortality|delivery_care,maternal_medical_risk,fetal_distress)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_19_neonatal_care",
+      "titulo": "Cuidados neonatales como mediador y respuesta a gravedad",
+      "tratamiento": "neonatal_care",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_health",
+        "fetal_distress",
+        "neonatal_care"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_distress",
+        "fetal_health"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "fetal_distress",
+              "gestational_age",
+              "fetal_health",
+              "birth_weight"
+            ],
+            "backdoor2": [
+              "fetal_distress",
+              "gestational_age",
+              "fetal_health",
+              "birth_weight"
+            ],
+            "backdoor": [
+              "fetal_distress",
+              "gestational_age",
+              "fetal_health",
+              "birth_weight"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "fetal_distress",
+              "gestational_age",
+              "fetal_health",
+              "birth_weight"
+            ],
+            "general_adjustment": [
+              "fetal_distress",
+              "gestational_age",
+              "fetal_health",
+              "birth_weight"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "fetal_distress",
+            "gestational_age",
+            "fetal_health",
+            "birth_weight"
+          ],
+          "default_adjustment": [
+            "fetal_distress",
+            "gestational_age",
+            "fetal_health",
+            "birth_weight"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|fetal_distress,gestational_age,fetal_health,birth_weight), [neonatal_care])",
+            "backdoor2": "Derivative(Expectation(mortality|fetal_distress,gestational_age,fetal_health,birth_weight), [neonatal_care])",
+            "backdoor": "Derivative(Expectation(mortality|fetal_distress,gestational_age,fetal_health,birth_weight), [neonatal_care])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|fetal_distress,gestational_age,fetal_health,birth_weight), [neonatal_care])",
+            "general_adjustment": "Derivative(Expectation(mortality|fetal_distress,gestational_age,fetal_health,birth_weight), [neonatal_care])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                                               \n────────────────(E[mortality|fetal_distress,gestational_age,fetal_health,birth_weight])\nd[neonatal_care]                                                                       \nEstimand assumption 1, Unconfoundedness: If U→{neonatal_care} and U→mortality then P(mortality|neonatal_care,fetal_distress,gestational_age,fetal_health,birth_weight,U) = P(mortality|neonatal_care,fetal_distress,gestational_age,fetal_health,birth_weight)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                                               \n────────────────(E[mortality|fetal_distress,gestational_age,fetal_health,birth_weight])\nd[neonatal_care]                                                                       \nEstimand assumption 1, Unconfoundedness: If U→{neonatal_care} and U→mortality then P(mortality|neonatal_care,fetal_distress,gestational_age,fetal_health,birth_weight,U) = P(mortality|neonatal_care,fetal_distress,gestational_age,fetal_health,birth_weight)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 4,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible"
+      ]
+    },
+    {
+      "id": "twins_dag_20_selection_linked_births",
+      "titulo": "Selección por nacimiento vivo y enlace de mortalidad",
+      "tratamiento": "birth_weight",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_health",
+        "selection_alive_linked",
+        "twin_complication"
+      ],
+      "ancestros_latentes_comunes": [
+        "fetal_health",
+        "twin_complication"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "gestational_age",
+              "fetal_health",
+              "twin_complication"
+            ],
+            "backdoor2": [
+              "gestational_age",
+              "fetal_health",
+              "twin_complication"
+            ],
+            "backdoor": [
+              "gestational_age",
+              "fetal_health",
+              "twin_complication"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "gestational_age",
+              "fetal_health",
+              "twin_complication"
+            ],
+            "general_adjustment": [
+              "gestational_age",
+              "fetal_health",
+              "twin_complication"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "gestational_age",
+            "fetal_health",
+            "twin_complication"
+          ],
+          "default_adjustment": [
+            "gestational_age",
+            "fetal_health",
+            "twin_complication"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|gestational_age,fetal_health,twin_complication), [birth_weight])",
+            "backdoor2": "Derivative(Expectation(mortality|gestational_age,fetal_health,twin_complication), [birth_weight])",
+            "backdoor": "Derivative(Expectation(mortality|gestational_age,fetal_health,twin_complication), [birth_weight])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|gestational_age,fetal_health,twin_complication), [birth_weight])",
+            "general_adjustment": "Derivative(Expectation(mortality|gestational_age,fetal_health,twin_complication), [birth_weight])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                                                                    \n───────────────(E[mortality|gestational_age,fetal_health,twin_complication])\nd[birth_weight]                                                             \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,gestational_age,fetal_health,twin_complication,U) = P(mortality|birth_weight,gestational_age,fetal_health,twin_complication)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                                                                    \n───────────────(E[mortality|gestational_age,fetal_health,twin_complication])\nd[birth_weight]                                                             \nEstimand assumption 1, Unconfoundedness: If U→{birth_weight} and U→mortality then P(mortality|birth_weight,gestational_age,fetal_health,twin_complication,U) = P(mortality|birth_weight,gestational_age,fetal_health,twin_complication)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 13,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "peso al nacer como exposición central de Almond-Chay-Lee",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "referencia principal de Twins"
+      ]
+    },
+    {
+      "id": "twins_dag_21_maternal_medical_risk_bundle",
+      "titulo": "Riesgo médico materno agregado",
+      "tratamiento": "maternal_medical_risk",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "fetal_health"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ],
+            "backdoor": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "prenatal_care",
+            "smoking",
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "prenatal_care",
+            "smoking",
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "backdoor2": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "backdoor": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "general_adjustment": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n           d                                                             \n────────────────────────(E[mortality|prenatal_care,smoking,maternal_age])\nd[maternal_medical_risk]                                                 \nEstimand assumption 1, Unconfoundedness: If U→{maternal_medical_risk} and U→mortality then P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age,U) = P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n           d                                                             \n────────────────────────(E[mortality|prenatal_care,smoking,maternal_age])\nd[maternal_medical_risk]                                                 \nEstimand assumption 1, Unconfoundedness: If U→{maternal_medical_risk} and U→mortality then P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age,U) = P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ],
+            "backdoor2": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ],
+            "backdoor": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ],
+            "general_adjustment": [
+              "prenatal_care",
+              "smoking",
+              "maternal_age"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "prenatal_care",
+            "smoking",
+            "maternal_age"
+          ],
+          "default_adjustment": [
+            "prenatal_care",
+            "smoking",
+            "maternal_age"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "backdoor2": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "backdoor": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])",
+            "general_adjustment": "Derivative(Expectation(mortality|prenatal_care,smoking,maternal_age), [maternal_medical_risk])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n           d                                                             \n────────────────────────(E[mortality|prenatal_care,smoking,maternal_age])\nd[maternal_medical_risk]                                                 \nEstimand assumption 1, Unconfoundedness: If U→{maternal_medical_risk} and U→mortality then P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age,U) = P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n           d                                                             \n────────────────────────(E[mortality|prenatal_care,smoking,maternal_age])\nd[maternal_medical_risk]                                                 \nEstimand assumption 1, Unconfoundedness: If U→{maternal_medical_risk} and U→mortality then P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age,U) = P(mortality|maternal_medical_risk,prenatal_care,smoking,maternal_age)\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_22_birth_year_context",
+      "titulo": "Año de nacimiento y cambios contextuales",
+      "tratamiento": "calendar_year",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context"
+      ],
+      "ancestros_latentes_comunes": [],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [],
+            "backdoor": []
+          },
+          "general_adjustment_variables": {
+            "general1": [],
+            "general_adjustment": []
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [],
+          "default_adjustment": [],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality), [calendar_year])",
+            "backdoor": "Derivative(Expectation(mortality), [calendar_year])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality), [calendar_year])",
+            "general_adjustment": "Derivative(Expectation(mortality), [calendar_year])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                      \n────────────────(E[mortality])\nd[calendar_year]              \nEstimand assumption 1, Unconfoundedness: If U→{calendar_year} and U→mortality then P(mortality|calendar_year,,U) = P(mortality|calendar_year,)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                      \n────────────────(E[mortality])\nd[calendar_year]              \nEstimand assumption 1, Unconfoundedness: If U→{calendar_year} and U→mortality then P(mortality|calendar_year,,U) = P(mortality|calendar_year,)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [],
+            "backdoor": []
+          },
+          "general_adjustment_variables": {
+            "general1": [],
+            "general_adjustment": []
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [],
+          "default_adjustment": [],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality), [calendar_year])",
+            "backdoor": "Derivative(Expectation(mortality), [calendar_year])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality), [calendar_year])",
+            "general_adjustment": "Derivative(Expectation(mortality), [calendar_year])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n       d                      \n────────────────(E[mortality])\nd[calendar_year]              \nEstimand assumption 1, Unconfoundedness: If U→{calendar_year} and U→mortality then P(mortality|calendar_year,,U) = P(mortality|calendar_year,)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n       d                      \n────────────────(E[mortality])\nd[calendar_year]              \nEstimand assumption 1, Unconfoundedness: If U→{calendar_year} and U→mortality then P(mortality|calendar_year,,U) = P(mortality|calendar_year,)\n"
+        }
+      },
+      "fit_score": 11,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "peso en gramos disponible",
+        "referencia principal de Twins",
+        "identificable bajo las variables actualmente medidas"
+      ]
+    },
+    {
+      "id": "twins_dag_23_alcohol_and_smoking",
+      "titulo": "Conductas prenatales combinadas",
+      "tratamiento": "smoking",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context",
+        "fetal_health"
+      ],
+      "ancestros_latentes_comunes": [
+        "socioeconomic_context"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "alcohol",
+              "socioeconomic_context"
+            ],
+            "backdoor2": [
+              "alcohol",
+              "socioeconomic_context"
+            ],
+            "backdoor": [
+              "alcohol",
+              "socioeconomic_context"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "alcohol",
+              "socioeconomic_context"
+            ],
+            "general_adjustment": [
+              "alcohol",
+              "socioeconomic_context"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "alcohol",
+            "socioeconomic_context"
+          ],
+          "default_adjustment": [
+            "alcohol",
+            "socioeconomic_context"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|alcohol,socioeconomic_context), [smoking])",
+            "backdoor2": "Derivative(Expectation(mortality|alcohol,socioeconomic_context), [smoking])",
+            "backdoor": "Derivative(Expectation(mortality|alcohol,socioeconomic_context), [smoking])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|alcohol,socioeconomic_context), [smoking])",
+            "general_adjustment": "Derivative(Expectation(mortality|alcohol,socioeconomic_context), [smoking])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n    d                                                 \n──────────(E[mortality|alcohol,socioeconomic_context])\nd[smoking]                                            \nEstimand assumption 1, Unconfoundedness: If U→{smoking} and U→mortality then P(mortality|smoking,alcohol,socioeconomic_context,U) = P(mortality|smoking,alcohol,socioeconomic_context)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n    d                                                 \n──────────(E[mortality|alcohol,socioeconomic_context])\nd[smoking]                                            \nEstimand assumption 1, Unconfoundedness: If U→{smoking} and U→mortality then P(mortality|smoking,alcohol,socioeconomic_context,U) = P(mortality|smoking,alcohol,socioeconomic_context)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 8,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "edad gestacional",
+        "peso en gramos disponible",
+        "referencia principal de Twins"
+      ]
+    },
+    {
+      "id": "twins_dag_24_pair_shared_environment",
+      "titulo": "Entorno materno compartido y diferencia intra-par",
+      "tratamiento": "is_heavier",
+      "resultado": "mortality",
+      "nodos_no_observados_en_dataset": [
+        "socioeconomic_context",
+        "placental_function"
+      ],
+      "ancestros_latentes_comunes": [
+        "placental_function",
+        "socioeconomic_context"
+      ],
+      "verificacion_dowhy": {
+        "todos_los_nodos_observados": {
+          "ok": true,
+          "identifiable": true,
+          "backdoor_variables": {
+            "backdoor1": [
+              "placental_function",
+              "socioeconomic_context",
+              "maternal_medical_risk",
+              "pair_id",
+              "birth_order"
+            ],
+            "backdoor2": [
+              "placental_function",
+              "maternal_medical_risk",
+              "pair_id",
+              "birth_order"
+            ],
+            "backdoor": [
+              "placental_function",
+              "maternal_medical_risk",
+              "pair_id",
+              "birth_order"
+            ]
+          },
+          "general_adjustment_variables": {
+            "general1": [
+              "maternal_medical_risk",
+              "pair_id",
+              "placental_function",
+              "birth_order"
+            ],
+            "general_adjustment": [
+              "maternal_medical_risk",
+              "pair_id",
+              "placental_function",
+              "birth_order"
+            ]
+          },
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": [
+            "placental_function",
+            "maternal_medical_risk",
+            "pair_id",
+            "birth_order"
+          ],
+          "default_adjustment": [
+            "maternal_medical_risk",
+            "pair_id",
+            "placental_function",
+            "birth_order"
+          ],
+          "estimands": {
+            "backdoor1": "Derivative(Expectation(mortality|placental_function,socioeconomic_context,maternal_medical_risk,pair_id,birth_order), [is_heavier])",
+            "backdoor2": "Derivative(Expectation(mortality|placental_function,maternal_medical_risk,pair_id,birth_order), [is_heavier])",
+            "backdoor": "Derivative(Expectation(mortality|placental_function,maternal_medical_risk,pair_id,birth_order), [is_heavier])",
+            "iv": null,
+            "frontdoor": null,
+            "general1": "Derivative(Expectation(mortality|maternal_medical_risk,pair_id,placental_function,birth_order), [is_heavier])",
+            "general_adjustment": "Derivative(Expectation(mortality|maternal_medical_risk,pair_id,placental_function,birth_order), [is_heavier])"
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nEstimand expression:\n     d                                                                                 \n────────────(E[mortality|placental_function,maternal_medical_risk,pair_id,birth_order])\nd[isₕₑₐᵥᵢₑᵣ]                                                                           \nEstimand assumption 1, Unconfoundedness: If U→{is_heavier} and U→mortality then P(mortality|is_heavier,placental_function,maternal_medical_risk,pair_id,birth_order,U) = P(mortality|is_heavier,placental_function,maternal_medical_risk,pair_id,birth_order)\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nEstimand expression:\n     d                                                                                 \n────────────(E[mortality|maternal_medical_risk,pair_id,placental_function,birth_order])\nd[isₕₑₐᵥᵢₑᵣ]                                                                           \nEstimand assumption 1, Unconfoundedness: If U→{is_heavier} and U→mortality then P(mortality|is_heavier,maternal_medical_risk,pair_id,placental_function,birth_order,U) = P(mortality|is_heavier,maternal_medical_risk,pair_id,placental_function,birth_order)\n"
+        },
+        "solo_datos_twins": {
+          "ok": true,
+          "identifiable": false,
+          "backdoor_variables": {},
+          "general_adjustment_variables": {},
+          "frontdoor_variables": [],
+          "instrumental_variables": [],
+          "default_backdoor": null,
+          "default_adjustment": null,
+          "estimands": {
+            "backdoor": null,
+            "iv": null,
+            "frontdoor": null,
+            "general_adjustment": null
+          },
+          "summary": "Estimand type: EstimandType.NONPARAMETRIC_ATE\n\n### Estimand : 1\nEstimand name: backdoor\nNo such variable(s) found!\n\n### Estimand : 2\nEstimand name: iv\nNo such variable(s) found!\n\n### Estimand : 3\nEstimand name: frontdoor\nNo such variable(s) found!\n\n### Estimand : 4\nEstimand name: general_adjustment\nNo such variable(s) found!\n"
+        }
+      },
+      "fit_score": 15,
+      "fit_reasons": [
+        "mortalidad infantil como resultado",
+        "comparación intra-par del gemelo pesado frente al ligero",
+        "estructura explícita por par",
+        "referencia principal de Twins",
+        "coincide con el benchmark DoWhy"
+      ]
+    }
+  ]
+}

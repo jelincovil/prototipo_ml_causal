@@ -31,5 +31,6 @@ uv pip check --python "$ROOT_DIR/.venv/bin/python"
 printf '\nInstalación lista. Ejecuta: bash arrancar.sh\n'
 printf 'URL: http://127.0.0.1:8000\n'
 printf 'Endpoints: http://127.0.0.1:8000/efecto\n'
+printf '           http://127.0.0.1:8000/cate\n'
 printf '           http://127.0.0.1:8000/salud\n'
 printf '           http://127.0.0.1:8000/docs\n'

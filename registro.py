@@ -5,9 +5,8 @@ Se completa en vivo: la tarjeta, el registro de versión y la promoción.
 from __future__ import annotations
 
 import hashlib  # Biblioteca estándar para calcular huellas SHA-256 de archivos (integridad)
-import json     # Biblioteca estándar para leer y escribir datos en formato JSON
-import shutil   # Biblioteca estándar para copiar, mover o borrar archivos y carpetas
-
+import json  # Biblioteca estándar para leer y escribir datos en formato JSON
+import shutil  # Biblioteca estándar para copiar, mover o borrar archivos y carpetas
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,6 +35,14 @@ UMBRALES = {
         "psi_alerta": 0.25,
         "solape_min": 0.30,
         "efecto_estabilidad": 0.20,
+    },
+    "synthetic/twins": {
+        "smd_max": 0.50,
+        "smd_ponderado_max": 0.25,
+        "psi_alerta": 0.25,
+        "solape_min": 0.30,
+        "efecto_estabilidad": 0.20,
+        "cate_psi_alerta": 0.25,
     },
 }
 
@@ -88,36 +95,21 @@ def construir_tarjeta(estimacion: dict) -> dict:
         "umbrales": umbrales,
         "semilla": estimacion["semilla"],
         "dataset_sha256": estimacion["dataset_sha256"],
-        "estimador": ("AIPW con cross-fitting K=5 (doblemente robusto); "
-                      "OLS solo de referencia"),
+        "estimador": estimacion.get("estimador_principal", "CausalForestDML"),
         "uso_previsto": (
-            "Docencia y benchmark sintético. No usar para decisiones clínicas, "
-            "laborales ni de política pública real."
+            "Docencia, investigación y servicio controlado. No usar para decisiones "
+            "clínicas individuales ni interpretar CATE como efecto realizado."
         ),
-        "limitaciones": [
-            "Datos sintéticos: los supuestos se sostienen por diseño del DGP, "
-            "no por evidencia de datos reales.",
-            "Modelos de resultado y propensión lineales/logísticos; sin learners "
-            "no lineales ni repeated cross-fitting.",
-            "La proyección por perfil no es un efecto individual, un CATE "
-            "identificado ni una recomendación personal; su R² es bajo.",
-            "El placebo y el control negativo son diagnósticos de calibración, "
-            "no pruebas de ignorabilidad.",
-            "Los umbrales del monitor son convenciones iniciales, no leyes "
-            "universales; el análisis ±20 % solo explora sensibilidad local.",
-            "Los rangos y recortes de propensión no demuestran positividad "
-            "poblacional ni soporte multivariable.",
-            "El E-value no cubre mala especificación, falta de positividad, "
-            "selección, error de medición ni violaciones de SUTVA.",
+        "limitaciones": estimacion.get("limitaciones", []) + [
+            "El pickle solo se carga después de verificar su hash; nunca se aceptan rutas desde la API.",
+            "La inferencia agrupada se basa en bootstrap de CATE predichos y no reentrena el bosque.",
         ],
         "soporte": {
-            "rango_propension": estimacion.get("rango_e"),
-            "ess": estimacion.get("ess"),
-            "ess_sobre_n": estimacion.get("ess_sobre_n"),
-            "fraccion_solapamiento": estimacion.get("fraccion_solapamiento"),
+            "diagnosticos_bosque": estimacion.get("diagnosticos_bosque", {}),
+            "rangos_covariables": estimacion.get("rangos_covariables", {}),
             "regla_abstencion": (
-                "fuera del rango observado de entrenamiento, el servicio se "
-                "abstiene y no devuelve número"
+                "fuera de los rangos y sin soporte suficiente, el servicio se "
+                "abstiene y no devuelve CATE"
             ),
         },
         "puerta": {
@@ -138,15 +130,12 @@ def construir_tarjeta(estimacion: dict) -> dict:
             "umbral": estimacion["estratos"]["umbral"],
             "regla": estimacion["estratos"]["regla"],
             "nota": estimacion["estratos"]["nota"],
-            "modelo_individual": {
-                "tipo": estimacion["modelo_individual"]["tipo"],
-                "r2": round(estimacion["modelo_individual"]["r2"], 3),
-                "que_cubre": ("heterogeneidad estimada por proyección lineal del score "
-                              "AIPW para un perfil; no es un CATE individual identificado"),
-            },
-            "que_cubre": "media de scores AIPW del estrato, no un CATE individual",
+            "modelo": estimacion.get("modelo_causal", {}),
+            "cate": estimacion.get("cate", {}),
+            "que_cubre": "CATE condicional estimado por bosque; no efecto individual realizado",
         },
-        "version_esquema": "1.2",
+        "modelo_causal": estimacion.get("modelo_causal", {}),
+        "version_esquema": "2.0",
     }
 
 
@@ -172,24 +161,32 @@ def siguiente_version() -> str:
 
 
 def registrar(estimacion: dict, tarjeta: dict, estado_puerta: str = "pasa") -> str:
-    """Crea vNNNN/ con estimacion.json, tarjeta.json y manifest.json (inmutable)."""
+    """Crea una versión inmutable con JSON y el bosque causal serializado."""
     validar_tarjeta(tarjeta)
     version = siguiente_version()
     carpeta = REGISTRO / version
     carpeta.mkdir(parents=True)
     _escribir(carpeta / "estimacion.json", estimacion)
     _escribir(carpeta / "tarjeta.json", tarjeta)
-    # Manifiesto: hashes de lo que acaba de quedar escrito.
+    modelo_origen = ARTEFACTOS / "modelo_causal.pkl"
+    if not modelo_origen.exists():
+        raise FileNotFoundError("falta artifacts/modelo_causal.pkl para registrar el champion")
+    modelo_destino = carpeta / "modelo_causal.pkl"
+    shutil.copy2(modelo_origen, modelo_destino)
     archivos = {nombre: sha256_archivo(carpeta / nombre)
-                for nombre in ("estimacion.json", "tarjeta.json")}
+                for nombre in ("estimacion.json", "tarjeta.json", "modelo_causal.pkl")}
     _escribir(carpeta / "manifest.json", {
         "version": version,
-        "schema_version": "1.2",
+        "schema_version": "2.0",
+        "model_type": estimacion.get("modelo_causal", {}).get("tipo", "CausalForestDML"),
         "dataset_sha256": tarjeta["dataset_sha256"],
+        "group_column": estimacion.get("group_column"),
+        "feature_order": estimacion.get("features", []),
         "puerta": estado_puerta,
         "archivos": archivos,
         "estimacion_sha256": archivos["estimacion.json"],
         "tarjeta_sha256": archivos["tarjeta.json"],
+        "modelo_sha256": archivos["modelo_causal.pkl"],
         "alias_version": version,
     })
     return version
@@ -303,8 +300,8 @@ if __name__ == "__main__":
                 and candidato.get("dataset_sha256") == hash_datos
                 and "sensibilidad" in candidato
                 and "placebo" in candidato
-                and "diagnosticos_positividad" in candidato
-                and "comparacion_estimadores" in candidato):
+                and "modelo_causal" in candidato
+                and "diagnosticos_bosque" in candidato):
             r = candidato
     if r is None:
         r = est.estimar()

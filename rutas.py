@@ -16,7 +16,7 @@ def raiz_repo() -> Path:
 
 
 ESCENARIO = os.environ.get(
-    "SIC_ESCENARIO", "synthetic/jobs")  # p. ej.: SIC_ESCENARIO=synthetic/ihdp
+    "SIC_ESCENARIO", "synthetic/twins")  # p. ej.: SIC_ESCENARIO=synthetic/ihdp
 
 # El servicio no lee CSV: en un contenedor el bundle viaja sin el benchmark.
 try:
